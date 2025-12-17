@@ -14,10 +14,11 @@ struct TheoryView: View {
     struct Theory: Decodable {
         let id: String
         let theme: String
+        let link_to_picture: String
         let tags: [String]
     }
     
-    let apiurl = "https://сервер2.психолог.демо-стенд.рф"
+    let apiurl = "https://xn--b1afb6bcb.xn--d1acsjd4h.tech"
     
     let columns = [
         GridItem(.flexible())

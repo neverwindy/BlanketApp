@@ -5,7 +5,7 @@ struct TestScreen: View {
     @EnvironmentObject var authViewModel: AuthViewModel
     @EnvironmentObject var tabbarVM: TabBarViewModel
 
-    let apiurl = "https://сервер2.психолог.демо-стенд.рф/tests/"
+    let apiurl = "https://xn--b1afb6bcb.xn--d1acsjd4h.tech/tests/"
     public var testid = "c9386cd7-4f63-4cbb-af35-54829ef9c14b"
     @State private var error: String?
 
@@ -64,8 +64,8 @@ struct TestScreen: View {
 
                         NavigationLink(
                             destination: TestResultView(
-                                results: selectedScores.compactMap { $0 },
-                                testId: testid
+                                testId: testid,
+                                results: selectedScores.compactMap { $0 }
                             ),
                             isActive: $showResultView,
                             label: { EmptyView() }

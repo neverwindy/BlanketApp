@@ -5,10 +5,10 @@ struct TheoryCardView: View {
     let apiurl: String
 
     var body: some View {
-        NavigationLink(destination: TheoryDetailView(theory_id: theory.id))
+        NavigationLink(destination: TheoryDetailView(theoryID: theory.id))
         {
             VStack {
-                AsyncImage(url: URL(string: apiurl)) { image in
+                AsyncImage(url: URL(string: apiurl + theory.link_to_picture)) { image in
                     image
                         .resizable()
                         .clipped()

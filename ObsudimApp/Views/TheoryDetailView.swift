@@ -1,16 +1,25 @@
 import SwiftUI
 
-// MARK: - Модели
+// MARK: - Models
 
 struct TheoryResponse: Codable {
     let id: String
     let theme: String
+    let link_to_picture: String
     let link: String
-    let tags: String
-    let education_materials: [Education_material]
+    let recommendations: [Recommendation]
+    let education_materials: [EducationMaterial]
 }
 
-struct Education_material: Codable {
+struct Recommendation: Codable, Identifiable {
+    let id: String
+    let theme: String
+    let link: String
+    let link_to_picture: String
+    let tags: [String]
+}
+
+struct EducationMaterial: Codable, Identifiable {
     let id: String
     let type: Int
     let number: Int
@@ -32,70 +41,64 @@ struct TheoryCard: Codable, Identifiable {
 struct TheoryDetailView: View {
     @EnvironmentObject var authViewModel: AuthViewModel
     @State private var theory: TheoryResponse?
-
-    private let api_url = "https://сервер2.психолог.демо-стенд.рф" //
-    public var theory_id = "22cbb105-8857-48de-806d-7242ced60a97"
-    private let theory_url = "/education/themes/all"
-
+    
+    private let apiURL = "https://xn--b1afb6bcb.xn--d1acsjd4h.tech"
+    public var theoryID = "22cbb105-8857-48de-806d-7242ced60a97"
+    
     var body: some View {
         ScrollView {
             if let theory = theory {
-                VStack() {
-//                    HStack {
-//                        Text(theory.theme)
-//                            .font(.custom("SFPro-Bold", size: 24))
-//                            .foregroundStyle(.titleFont)
-//                        Spacer()
-//                    }
-//                    .padding(.bottom, 10)
+                VStack(alignment: .leading, spacing: 24) {
                     
-                    ForEach(theory.education_materials, id: \.subtitle) { subtopic in
+                    // Заголовок темы
+                    Text(theory.theme)
+                        .font(.custom("SFPro-Bold", size: 26))
+                        .foregroundStyle(.titleFont)
+                    
+                    // Материалы
+                    ForEach(theory.education_materials) { subtopic in
                         VStack(alignment: .leading, spacing: 16) {
-                            HStack {
-                                Text(subtopic.subtitle)
-                                    .font(.custom("SFPro-Bold", size: 24))
-                                    .foregroundStyle(.titleFont)
-                                Spacer()
-                                
-                            }
-
+                            
+                            Text(subtopic.subtitle)
+                                .font(.custom("SFPro-Bold", size: 22))
+                                .foregroundStyle(.titleFont)
+                            
                             ForEach(subtopic.cards) { card in
                                 VStack(alignment: .leading, spacing: 12) {
+                                    
                                     if !card.link_to_picture.isEmpty,
-                                       let url = URL(string: api_url + card.link_to_picture) {
+                                       let url = URL(string: apiURL + card.link_to_picture) {
                                         AsyncImage(url: url) { image in
                                             image
                                                 .resizable()
-                                                .clipped()
                                                 .scaledToFill()
-                                                .frame(width: .infinity, height: 224)
+                                                .frame(height: 224)
+                                                .clipped()
                                                 .cornerRadius(20)
-                                                .padding(.bottom, 30)
                                         } placeholder: {
                                             ZStack {
                                                 Rectangle()
-                                                    .frame(width: .infinity, height: 224)
                                                     .foregroundStyle(.foreignBtn)
+                                                    .frame(height: 224)
                                                     .cornerRadius(20)
                                                 ProgressView()
                                             }
                                         }
                                     }
-                                    HStack {
-                                        Text(card.text)
-                                            .padding(.vertical, 14)
-                                            .padding(.horizontal, 16)
-                                    }
-                                    .background(.textBack)
-                                    .cornerRadius(20)
-                                    .padding(.bottom, 30)
+                                    
+                                    Text(card.text)
+                                        .padding(.vertical, 14)
+                                        .padding(.horizontal, 16)
+                                        .background(.textBack)
+                                        .cornerRadius(20)
                                 }
                             }
                         }
                     }
                 }
-                .padding(.horizontal,20)
+                .padding(.horizontal, 20)
                 .padding(.bottom, 90)
+                
             } else {
                 ProgressView()
                     .padding()
@@ -105,34 +108,35 @@ struct TheoryDetailView: View {
             await fetchTheory()
         }
     }
-
-    // MARK: - Загрузка данных
-
-    func fetchTheory() async {
-        guard let url = URL(string: api_url + theory_url + theory_id) else { return }
-
+    
+    // MARK: - API
+    
+    private func fetchTheory() async {
+        guard let url = URL(
+            string: apiURL + "/education/themes/" + theoryID + "/materials/list"
+        ) else { return }
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
-
-        let token = authViewModel.refreshToken
-        request.setValue(token, forHTTPHeaderField: "access_token")
-
+        request.setValue(authViewModel.refreshToken, forHTTPHeaderField: "access_token")
+        
         do {
             let (data, _) = try await URLSession.shared.data(for: request)
             let decoded = try JSONDecoder().decode(TheoryResponse.self, from: data)
-            DispatchQueue.main.async {
+            
+            await MainActor.run {
                 self.theory = decoded
             }
         } catch {
-            print("Ошибка загрузки: \(error.localizedDescription)")
+            print("Ошибка загрузки теории:")
+            print(error)
         }
     }
 }
 
-// MARK: - Превью
+        // MARK: - Preview
 
 #Preview {
     let auth = AuthViewModel()
-    return TheoryDetailView()
+    TheoryDetailView()
         .environmentObject(auth)
 }

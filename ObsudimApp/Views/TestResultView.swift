@@ -1,20 +1,19 @@
-//
-//  TestResultView.swift
-//  ObsudimApp
-//
-//  Created by Тимофей Симонов on 27.06.2025.
-//
-
 import SwiftUI
+
+// MARK: - Helpers
 
 extension Color {
     init(hex: String) {
-        let hex = hex.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "#", with: "")
-        var int = UInt64()
+        let hex = hex
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: "#", with: "")
+
+        var int: UInt64 = 0
         Scanner(string: hex).scanHexInt64(&int)
 
-        let r, g, b: UInt64
-        (r, g, b) = ((int >> 16) & 0xFF, (int >> 8) & 0xFF, int & 0xFF)
+        let r = (int >> 16) & 0xFF
+        let g = (int >> 8) & 0xFF
+        let b = int & 0xFF
 
         self.init(
             .sRGB,
@@ -28,164 +27,187 @@ extension Color {
 
 struct ProgressBar: View {
     var value: Double
-    var bgcolor: Color = .black
-    var color: Color = .blue
+    var bgcolor: Color
+    var color: Color
     var height: CGFloat = 44
 
     var body: some View {
-        GeometryReader { geometry in
+        GeometryReader { geo in
             ZStack(alignment: .leading) {
                 RoundedRectangle(cornerRadius: 10)
                     .fill(bgcolor)
+
                 RoundedRectangle(cornerRadius: 10)
                     .fill(color)
-                    .frame(width: CGFloat(value) * geometry.size.width)
+                    .frame(width: geo.size.width * value)
             }
         }
         .frame(height: height)
     }
 }
 
+// MARK: - API Models
+
+struct TestResultRequest: Codable {
+    let test_id: String
+    let date: String
+    let results: [Int]
+}
 
 struct TestResultResponse: Codable {
-    let test_id: String
+    let test_result_id: String
     let result: [ScaleResult]
 }
 
 struct ScaleResult: Codable, Identifiable {
     var id: String { scale_id }
+
     let scale_id: String
     let scale_title: String
-    let score: Int
-    let max_score: Int
+    let score: Double          // ⚠️ реально приходит Double
     let conclusion: String
     let color: String
     let user_recommendation: String
 }
 
+// MARK: - View
+
 struct TestResultView: View {
-    public var results: [Int] = [1, 2, 3, 4]
-    public var testId: String = "ferferf"
-    
-    @EnvironmentObject var authViewModel: AuthViewModel
-    @State private var isSent = false
-    @State private var errorMessage: String?
+
+    // ВАЖНО:
+    // количество и порядок значений должны соответствовать вопросам теста
+    let testId: String
+    let results: [Int]
+
     @State private var testResult: TestResultResponse?
     @State private var isLoading = true
-    
+    @State private var errorMessage: String?
+
     var body: some View {
         NavigationStack {
             ScrollView {
                 header
-                if let result = testResult {
+
+                if isLoading {
+                    ProgressView()
+                        .padding(.top, 40)
+
+                } else if let result = testResult {
                     resultSummary(result)
                     resultDetails(result)
+
+                } else if let errorMessage {
+                    Text(errorMessage)
+                        .foregroundColor(.red)
+                        .padding()
                 }
             }
         }
-        .onAppear {
-            Task { await sendResults() }
+        .task {
+            await sendResults()
         }
     }
-    
-    // MARK: - Subviews
-    
+
+    // MARK: - UI
+
     private var header: some View {
         HStack {
             Text("Результат")
+                .font(.custom("Cygre-SemiBold", size: 40))
+                .foregroundStyle(.mainTitleFont)
                 .padding(.leading, 20)
                 .padding(.bottom, 20)
-                .font(.custom("Cygre-SemiBold", size: 40))
-                .fontWeight(.bold)
-                .foregroundStyle(.mainTitleFont)
             Spacer()
         }
     }
-    
-    private func resultSummary(_ result: TestResultResponse) -> some View {
-        VStack {
-            ForEach(result.result) { scale in
-                VStack(alignment: .leading) {
+
+    private func resultSummary(_ response: TestResultResponse) -> some View {
+        VStack(spacing: 16) {
+            ForEach(response.result) { scale in
+                VStack(alignment: .leading, spacing: 8) {
+
                     ProgressBar(
-                        value: Double(scale.score) / Double(scale.max_score),
-                        bgcolor: Color(.mainFontBtn),
+                        value: scale.score / 100, // score = проценты
+                        bgcolor: .mainFontBtn,
                         color: Color(hex: scale.color)
                     )
+
                     HStack {
                         Text(scale.scale_title)
                         Spacer()
-                        Text("\(Int((Double(scale.score) / Double(scale.max_score)) * 100))%")
+                        Text("\(Int(scale.score))%")
                     }
                 }
-                .padding(20)
             }
         }
-        .padding(.horizontal, 20)
+        .padding(20)
         .background(.foreignBtn)
         .cornerRadius(20)
+        .padding(.horizontal, 20)
         .padding(.bottom, 20)
     }
-    
-    private func resultDetails(_ result: TestResultResponse) -> some View {
-        VStack {
-            Text("ID результата: \(result.test_id)")
-            ForEach(result.result) { scale in
-                VStack(alignment: .leading) {
+
+    private func resultDetails(_ response: TestResultResponse) -> some View {
+        VStack(spacing: 24) {
+            ForEach(response.result) { scale in
+                VStack(alignment: .leading, spacing: 12) {
+
                     Text(scale.scale_title)
                         .font(.custom("SFPro-Bold", size: 18))
-                        .padding(.vertical, 5)
                         .foregroundStyle(.titleFont)
+
                     Text(scale.conclusion)
                         .font(.custom("SFPro-Medium", size: 14))
                         .foregroundStyle(.titleFont)
-                        .padding(.bottom, 30)
+
                     Text("Что делать дальше")
-                        .padding(.bottom, 10)
+                        .font(.custom("SFPro-Bold", size: 16))
+
                     Text(scale.user_recommendation)
-                        .padding(.vertical, 10)
-                        .padding(.horizontal, 16)
+                        .padding()
                         .background(.mainFontBtn)
-                        .cornerRadius(8)
+                        .cornerRadius(10)
                 }
+                .padding()
                 .background(.foreignBtn)
                 .cornerRadius(20)
-                .padding(.bottom, 30)
             }
         }
-        .padding()
+        .padding(.horizontal, 20)
+        .padding(.bottom, 40)
     }
-    
+
     // MARK: - Network
-    
-    func sendResults() async {
-        guard let url = URL(string: "https://сервер2.психолог.демо-стенд.рф/tests/result") else {
-            errorMessage = "Неверный URL"
-            return
-        }
-        
-        let dateISO = ISO8601DateFormatter().string(from: Date())
-        let payload: [String: Any] = [
-            "test_id": testId,
-            "date": dateISO,
-            "results": results
-        ]
-        
-        guard let jsonData = try? JSONSerialization.data(withJSONObject: payload) else {
-            errorMessage = "Ошибка формирования JSON"
-            return
-        }
-        
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue(authViewModel.refreshToken, forHTTPHeaderField: "access_token")
-        request.httpBody = jsonData
+
+    private func sendResults() async {
+        isLoading = true
+        errorMessage = nil
+
+        let requestBody = TestResultRequest(
+            test_id: testId,
+            date: ISO8601DateFormatter().string(from: Date()),
+            results: results
+        )
+
         do {
-            let (data, _) = try await URLSession.shared.data(for: request)
-            let decoded = try JSONDecoder().decode(TestResultResponse.self, from: data)
-            self.testResult = decoded
+            let response = try await APIClient.shared.request(
+                endpoint: "tests/result",
+                method: "POST",
+                body: requestBody,
+                responseType: TestResultResponse.self
+            )
+
+            await MainActor.run {
+                self.testResult = response
+                self.isLoading = false
+            }
+
         } catch {
-            errorMessage = "Ошибка: \(error.localizedDescription)"
+            print("❌ Ошибка запроса /tests/result:", error)
+            await MainActor.run {
+                self.errorMessage = "Не удалось получить результат теста"
+                self.isLoading = false
+            }
         }
     }
 }

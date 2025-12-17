@@ -12,12 +12,12 @@ struct MainTestsView: View {
     struct Tests: Codable {
         var id: String
         var title: String
-        var link: String
         var description: String
         var short_desc: String
+        var link: String
     }
     
-    let apiurl = "https://сервер2.психолог.демо-стенд.рф"
+    let apiurl = "https://xn--b1afb6bcb.xn--d1acsjd4h.tech"
     
     let columns = [
         GridItem(.flexible()),

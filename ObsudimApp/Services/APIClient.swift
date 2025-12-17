@@ -17,7 +17,7 @@ class APIClient {
         responseType: T.Type
     ) async throws -> T {
         
-        guard let url = URL(string: "https://сервер2.психолог.демо-стенд.рф/\(endpoint)") else {
+        guard let url = URL(string: "https://xn--b1afb6bcb.xn--d1acsjd4h.tech/\(endpoint)") else {
             throw URLError(.badURL)
         }
         
@@ -39,6 +39,14 @@ class APIClient {
             throw URLError(.badServerResponse)
         }
         
+        #if DEBUG
+        print("📥 RAW RESPONSE from \(endpoint):")
+        if let json = String(data: data, encoding: .utf8) {
+            print(json)
+        }
+        #endif
+
+        
         // Если access_token истёк
         if httpResponse.statusCode == 401 {
             // Попытка обновить токен
@@ -53,7 +61,7 @@ class APIClient {
     /// Метод обновления токена
     private func refreshAccessToken() async throws {
         guard !refreshToken.isEmpty,
-              let url = URL(string: "https://сервер2.психолог.демо-стенд.рф/auth/refresh-token") else {
+              let url = URL(string: "https://xn--b1afb6bcb.xn--d1acsjd4h.tech/auth/refresh-token") else {
             throw URLError(.userAuthenticationRequired)
         }
         

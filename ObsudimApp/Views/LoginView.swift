@@ -155,7 +155,7 @@ class AuthViewModel: ObservableObject {
     }
     
     func login(email: String, password: String) {
-        guard let url = URL(string: "https://сервер2.психолог.демо-стенд.рф/auth/login") else { return }
+        guard let url = URL(string: "https://xn--b1afb6bcb.xn--d1acsjd4h.tech/auth/login") else { return }
 
         let requestData = LoginRequest(email: email, password: password)
 
@@ -193,7 +193,9 @@ class AuthViewModel: ObservableObject {
 
 
 #Preview {
+    let viewModel = AuthViewModel()
     let tabbarVM = TabBarViewModel()
     return LoginView()
+        .environmentObject(viewModel)
         .environmentObject(tabbarVM)
 }
