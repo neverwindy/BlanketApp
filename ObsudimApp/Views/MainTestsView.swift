@@ -75,11 +75,11 @@ struct MainTestsView: View {
                             .padding(.top, 15)
                             .foregroundStyle(.mainTitleFont)
                     }
-                    .background(.white)
+                    .background(.mainBack)
                     Spacer()
                 }
             }
-            
+            .background(.mainBack)
             .task {
                 await fetchTests()
             }

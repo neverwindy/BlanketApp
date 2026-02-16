@@ -4,6 +4,7 @@ struct TestScreen: View {
 
     @EnvironmentObject var authViewModel: AuthViewModel
     @EnvironmentObject var tabbarVM: TabBarViewModel
+    @Environment(\.dismiss) private var dismiss
 
     let apiurl = "https://xn--b1afb6bcb.xn--d1acsjd4h.tech/tests/"
     public var testid = "c9386cd7-4f63-4cbb-af35-54829ef9c14b"
@@ -12,6 +13,7 @@ struct TestScreen: View {
     struct TestQuestion: Decodable {
         let id: String
         let text: String
+        let opposite_text: String?
         let number: Int
         let test_id: String
         let answer_choices: [AnswerChoice]
@@ -29,59 +31,60 @@ struct TestScreen: View {
     @State private var showResultView = false
 
     var body: some View {
-        NavigationStack {
-            VStack {
-                if !testData.isEmpty {
-                    let question = testData[currentQuestionIndex]
+        VStack {
+            if !testData.isEmpty {
+                let question = testData[currentQuestionIndex]
 
-                    VStack {
-                        Spacer()
+                VStack {
+                    Spacer()
 
-                        QuestionView(
-                            question: question,
-                            currentScore: selectedScores[currentQuestionIndex],
-                            onSelect: { score in
-                                selectedScores[currentQuestionIndex] = score
-                            }
-                        )
+                    QuestionView(
+                        question: question,
+                        currentScore: selectedScores[currentQuestionIndex],
+                        onSelect: { score in
+                            selectedScores[currentQuestionIndex] = score
+                        }
+                        
+                    )
 
-                        Spacer()
+                    Spacer()
 
-                        Text("\(currentQuestionIndex + 1) из \(testData.count)")
-                            .font(.custom("SFPro-Bold", size: 14))
-                            .padding()
-                            .background(Color.foreignBtn)
-                            .cornerRadius(20)
+                    Text("\(currentQuestionIndex + 1) из \(testData.count)")
+                        .font(.custom("SFPro-Bold", size: 14))
+                        .padding()
+                        .background(Color.foreignBtn)
+                        .cornerRadius(20)
 
-                        NavigationButtonsView(
-                            canGoBack: currentQuestionIndex > 0,
-                            canGoForward: selectedScores[currentQuestionIndex] != nil,
-                            isLast: currentQuestionIndex == testData.count - 1,
-                            onBack: { currentQuestionIndex -= 1 },
-                            onNext: { currentQuestionIndex += 1 },
-                            onFinish: { showResultView = true }
-                        )
+                    NavigationButtonsView(
+                        canGoBack: currentQuestionIndex > 0,
+                        canGoForward: selectedScores[currentQuestionIndex] != nil,
+                        isLast: currentQuestionIndex == testData.count - 1,
+                        onBack: { currentQuestionIndex -= 1 },
+                        onNext: { currentQuestionIndex += 1 },
+                        onFinish: { showResultView = true }
+                    )
 
-                        NavigationLink(
-                            destination: TestResultView(
+                    .fullScreenCover(isPresented: $showResultView, onDismiss: {
+                        dismiss()
+                    }) {
+                        NavigationStack{
+                            TestResultView(
                                 testId: testid,
                                 results: selectedScores.compactMap { $0 }
-                            ),
-                            isActive: $showResultView,
-                            label: { EmptyView() }
-                        )
+                            )
+                        }
                     }
-                } else {
-                    ProgressView()
                 }
+            } else {
+                ProgressView()
             }
         }
-        .onAppear {
-            tabbarVM.isTabBarVisible = false
-        }
-        .onDisappear {
-            tabbarVM.isTabBarVisible = true
-        }
+//        .onAppear {
+//            tabbarVM.isTabBarVisible = false
+//        }
+//        .onDisappear {
+//            tabbarVM.isTabBarVisible = true
+//        }
         .task {
             await fetchTests()
         }

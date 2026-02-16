@@ -367,11 +367,11 @@ struct ContentView1: View {
         //
         
         
-        
+        Text("Смотри консоль Xcode").font(.custom("",size: 50))
 //        }
     }
     
-    //            Text("Смотри консоль Xcode").font(.custom("",size: 50))
+              
 
 
 }

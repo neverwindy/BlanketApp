@@ -83,7 +83,7 @@ struct LoginView: View {
                                 }
                                 
                                 Text("Не помню пароль")
-                                    .foregroundStyle(.mainBtn)
+                                    .foregroundStyle(.linkReg)
                                     .font(.custom("SFPro-Medium", size: 14))
                                     .padding(.top, 10)
                                     .padding(.bottom, 30)
@@ -107,7 +107,7 @@ struct LoginView: View {
                                     Text("Зарегистрироваться")
                                         .frame(maxWidth: .infinity,maxHeight: 52)
                                         .padding(.horizontal,5)
-                                        .background(Color(.selectedBtn))
+                                        .background(Color(.foreignBtn))
                                         .foregroundStyle(Color(.foreignFontBtn))
                                         .font(.custom("SFPro-Bold", size: 14))
                                         .cornerRadius(20)
@@ -115,7 +115,7 @@ struct LoginView: View {
                                 .padding(.top, 20)
                             }
                             .padding(20)
-                            .background(Color.white)
+                            .background(.mainBack)
                             .cornerRadius(40)
                         }
                     }

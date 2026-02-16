@@ -1,0 +1,62 @@
+{
+  "fill" : {
+    "solid" : "display-p3:0.23529,0.32941,0.80000,1.00000"
+  },
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "glass" : true,
+          "image-name" : "Photoroom_20250619_184913.png",
+          "name" : "Photoroom_20250619_184913",
+          "position" : {
+            "scale" : 0.6,
+            "translation-in-points" : [
+              1.1171875,
+              18.515625
+            ]
+          }
+        },
+        {
+          "glass" : false,
+          "hidden" : true,
+          "image-name" : "IMG_4065.PNG",
+          "name" : "IMG_4065",
+          "position" : {
+            "scale" : 0.63,
+            "translation-in-points" : [
+              0.23810957543620415,
+              25.610007669138348
+            ]
+          }
+        },
+        {
+          "hidden" : true,
+          "image-name" : "лого.svg",
+          "name" : "лого",
+          "position" : {
+            "scale" : 0.9,
+            "translation-in-points" : [
+              191.40948603119963,
+              -137.72999437237578
+            ]
+          }
+        }
+      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.5
+      },
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.5
+      }
+    }
+  ],
+  "supported-platforms" : {
+    "circles" : [
+      "watchOS"
+    ],
+    "squares" : "shared"
+  }
+}

@@ -89,10 +89,11 @@ struct TestDetailView: View {
                         
                         Spacer()
                     }
+                    
                     .padding(.leading, 20)
                     .padding(.trailing, 20)
                     
-                    .background(.white)
+                    .background(.mainBack)
                     .frame(minWidth: UIScreen.main.bounds.width, minHeight: UIScreen.main.bounds.height)
                     .cornerRadius(40)
                     .padding(.top, UIScreen.main.bounds.height/2)

@@ -64,7 +64,7 @@ struct ScaleResult: Codable, Identifiable {
 
     let scale_id: String
     let scale_title: String
-    let score: Double          // ⚠️ реально приходит Double
+    let score: Double
     let conclusion: String
     let color: String
     let user_recommendation: String
@@ -73,9 +73,9 @@ struct ScaleResult: Codable, Identifiable {
 // MARK: - View
 
 struct TestResultView: View {
+    
+    @Environment(\.dismiss) private var dismiss
 
-    // ВАЖНО:
-    // количество и порядок значений должны соответствовать вопросам теста
     let testId: String
     let results: [Int]
 
@@ -84,22 +84,30 @@ struct TestResultView: View {
     @State private var errorMessage: String?
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                header
-
-                if isLoading {
-                    ProgressView()
-                        .padding(.top, 40)
-
-                } else if let result = testResult {
-                    resultSummary(result)
-                    resultDetails(result)
-
-                } else if let errorMessage {
-                    Text(errorMessage)
-                        .foregroundColor(.red)
-                        .padding()
+        ScrollView {
+            header
+            
+            if isLoading {
+                ProgressView()
+                    .padding(.top, 40)
+                
+            } else if let result = testResult {
+                resultSummary(result)
+                resultDetails(result)
+                
+            } else if let errorMessage {
+                Text(errorMessage)
+                    .foregroundColor(.red)
+                    .padding()
+            }
+        }
+        .navigationBarBackButtonHidden(true)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarLeading) {
+                Button {
+                    dismiss()
+                } label: {
+                    Image(systemName: "chevron.left")
                 }
             }
         }
@@ -203,7 +211,7 @@ struct TestResultView: View {
             }
 
         } catch {
-            print("❌ Ошибка запроса /tests/result:", error)
+            print("Ошибка запроса /tests/result:", error)
             await MainActor.run {
                 self.errorMessage = "Не удалось получить результат теста"
                 self.isLoading = false

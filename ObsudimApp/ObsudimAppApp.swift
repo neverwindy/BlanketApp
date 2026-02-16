@@ -15,7 +15,8 @@ struct ObsudimAppApp: App {
     
     var body: some Scene {
         WindowGroup {
-                PracticeView()
+                LoginView()
+                    .environmentObject(viewModel)
                     .environmentObject(tabBarVM)
         }
     }

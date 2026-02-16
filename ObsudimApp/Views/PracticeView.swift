@@ -33,7 +33,7 @@ struct PracticeView: View {
                             }
                             .buttonStyle(PrimaryButtonStyle())
                             
-                            Button(action: {}) {
+                            NavigationLink(destination: NoteScreen()){
                                 Label("Новая заметка", systemImage: "square.and.pencil")
                                     .frame(maxWidth: .infinity)
                             }
@@ -51,7 +51,7 @@ struct PracticeView: View {
                         Text("Заметки")
                             .font(.custom("Cygre-SemiBold", size: 20))
                             .foregroundStyle(.titleFont)
-                            .padding(.bottom, 20)
+                            .padding(.bottom, 10)
                         
 //                        TextField("Напишите, как прошёл день", text: $noteText)
 //                            .textFieldStyle(.)
@@ -64,14 +64,14 @@ struct PracticeView: View {
                     }
                     .background(.mainBack)
                     .padding(.horizontal, 20)
-                    .padding(.top, 30)
+                    .padding(.top, 10)
                     
                     // MARK: - Настроение
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Настроение")
                             .font(.custom("Cygre-SemiBold", size: 20))
                             .foregroundStyle(.titleFont)
-                            .padding(.bottom, 20)
+                            .padding(.bottom, 10)
                         
                         VStack {
 //                            Slider(value: $moodValue, in: 0...1)
@@ -91,7 +91,7 @@ struct PracticeView: View {
                         .cornerRadius(28)
                     }
                     .padding(.horizontal, 20)
-                    .padding(.top, 30)
+                    .padding(.top, 10)
                     
                     Spacer()
                 }
@@ -131,7 +131,7 @@ struct PracticeView: View {
                 Spacer()
             }
         }
-        .background(.mainBtn)
+        .background(.mainFontBtn)
     }
 
 
@@ -171,6 +171,13 @@ extension DateFormatter {
         let formatter = DateFormatter()
         formatter.dateFormat = "LLLL yyyy"
         formatter.locale = Locale(identifier: "ru_RU")
+        return formatter
+    }
+    static var DateTimeYearFormatter: DateFormatter {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "dd.MM.yyyy H:mm"
+        formatter.locale = Locale(identifier: "ru_RU")
+        formatter.timeZone = .current
         return formatter
     }
 }

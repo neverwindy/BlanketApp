@@ -28,6 +28,14 @@ struct QuestionView: View {
                     .cornerRadius(20)
                 }
             }
+            if question.opposite_text?.isEmpty
+            == false{
+                Text(question.opposite_text ?? "")
+                    .font(.custom("SFPro-Bold", size: 24))
+                    .multilineTextAlignment(.leading)
+                    .padding(.horizontal, 20)
+            }
+
         }
         .padding(.horizontal)
     }
