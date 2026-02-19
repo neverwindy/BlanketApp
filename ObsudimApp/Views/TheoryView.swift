@@ -49,22 +49,45 @@ struct TheoryView: View {
                 VStack{
                     HStack {
                         Text("Теория")
-                            .padding(.leading, 20)
-                            .padding(.bottom, 10)
-                            .font(.custom("Cygre-SemiBold", size: 32))
+                            .font(.custom("Cygre-Regular", size: 32))
                             .fontWeight(.bold)
-                            .foregroundStyle(.mainTitleFont)
+                            .foregroundStyle(.titleFont)
                         
                         Spacer()
-                        Image(systemName: "person.fill")
-                            .resizable()
-                            .frame(width: 20,height: 20)
-                            .scaledToFill()
-                            .padding(.trailing, 24)
-                            .padding(.bottom, 15)
-                            .padding(.top, 15)
-                            .foregroundStyle(.mainTitleFont)
+                        
+                        if #available(iOS 26.0, *) {
+                            NavigationLink{ProfileView()}
+                        label:
+                            {
+                                Image(systemName: "person.fill")
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(height: 18)
+                                    .foregroundColor(.profile)
+                                    .padding(.vertical, 8)
+                                    .padding(.horizontal, 4)
+                                
+                                
+                            }
+                            .buttonStyle(.glassProminent)
+                            .tint(.black.opacity(0.5))
+                            
+                        } else {
+                            NavigationLink{ProfileView()}
+                        label:
+                            {
+                                Image(systemName: "person.fill")
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(height: 18)
+                                    .foregroundColor(.profile)
+                                    .padding(.vertical, 8)
+                                    .padding(.horizontal, 4)
+                            }
+                        }
                     }
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 5)
                     .background(.mainBack)
                     Spacer()
                 }

@@ -7,11 +7,20 @@
 
 import SwiftUI
 
+struct DailyTaskResponse: Codable {
+    let id: String
+    let title: String
+    let short_description: String
+    let destination_id: String
+    let is_complete: Bool
+    let type: Float
+}
+
 
 struct MainView: View {
     private var ProgressSize: CGFloat = 100
-    private var Tasks: CGFloat = 3
-    private var TasksComplited: CGFloat = 2
+    
+    @State private var tasks = [DailyTaskResponse]()
     
     var body: some View {
         NavigationStack{
@@ -35,7 +44,7 @@ struct MainView: View {
                     Spacer()
                 }
                 .ignoresSafeArea()
-
+                
                 
                 // MARK: - Тулбар План, Профиль
                 VStack{
@@ -48,7 +57,7 @@ struct MainView: View {
                         Spacer()
                         
                         if #available(iOS 26.0, *) {
-                            NavigationLink{RegisterView()}
+                            NavigationLink{ProfileView()}
                         label:
                             {
                                 Image(systemName: "person.fill")
@@ -58,7 +67,7 @@ struct MainView: View {
                                     .foregroundColor(.profile)
                                     .padding(.vertical, 8)
                                     .padding(.horizontal, 4)
-                                    
+                                
                                 
                             }
                             .buttonStyle(.glassProminent)
@@ -70,7 +79,7 @@ struct MainView: View {
                     .padding(.horizontal, 20)
                     
                     Spacer()
-
+                    
                     HStack{
                         // MARK: - Прогрессбар
                         VStack{
@@ -83,99 +92,90 @@ struct MainView: View {
                                     Rectangle()
                                         .foregroundStyle(.mainBtn)
                                         .glassEffect()
-                                        .frame(width: 12, height: ProgressSize * TasksComplited)
+                                        .frame(width: 12, height: ProgressSize * CGFloat(tasks.filter{$0.is_complete}.count))
                                         .cornerRadius(20)
                                         .frame(alignment: .top)
                                 } else {
                                     // Fallback on earlier versions
                                 }
-
+                                
                             }
                             
                         }
-                        .frame(height: ProgressSize * Tasks)
-
+                        .frame(height: ProgressSize * CGFloat(tasks.count))
+                        
                         // MARK: - Ежедневные задачи
                         VStack{
-                            HStack{
-                                VStack{
-                                    HStack{
-                                        Text("fgrgfdef")
-                                            .padding(.bottom, 5)
-                                            .font(.custom("SFPro-Bold", size: 14))
-                                            .foregroundStyle(.profile)
-                                        Spacer()
-                                    }
-                                    HStack{
-                                        Text("description_description_description_description_description_description_description_description_description_description_description")
-                                            .multilineTextAlignment(.leading)
-                                            .frame(alignment: .leading)
-                                            .font(.custom("SFPro-Medium", size: 14))
-
-                                            .foregroundStyle(.profile)
-                                        Spacer()
-                                    }
+                            ForEach(tasks, id: \.id) { task in
+                                HStack{
                                     
-                                }
-                                .padding(20)
-                            }
-                            .background(.mainBtn)
-                            .cornerRadius(28)
-
-                                                        
-                            HStack{
-                                VStack{
-                                    HStack{
-                                        Text("fgrgfdef")
-                                            .padding(.bottom, 5)
-                                        Spacer()
+                                    VStack{
+                                        
+                                        HStack{
+                                            Text(task.title)
+                                                .padding(.bottom, 5)
+                                                .font(.custom("SFPro-Bold", size: 14))
+                                                .foregroundStyle(task.is_complete ? .profile : .foreignFontBtn)
+                                            Spacer()
+                                        }
+                                        HStack{
+                                            Text(task.short_description)
+                                                .multilineTextAlignment(.leading)
+                                                .frame(alignment: .leading)
+                                                .font(.custom("SFPro-Medium", size: 14))
+                                            
+                                                .foregroundStyle(task.is_complete ? .profile : .foreignFontBtn)
+                                            Spacer()
+                                        }
+                                        
                                     }
-                                    HStack{
-                                        Text("description_description_description_description_description_description_description_description_description_description_description")
-                                            .multilineTextAlignment(.leading)
-                                            .frame(alignment: .leading)
-                                        Spacer()
-                                    }
-                                    
+                                    .padding(20)
                                 }
+                                .background(task.is_complete ? .mainBtn : .foreignBtn )
+                                .cornerRadius(28)
                             }
                             
-                            .background(.blue)
-                            
-                            HStack{
-                                VStack{
-                                    HStack{
-                                        Text("fgrgfdef")
-                                            .padding(.bottom, 5)
-                                        Spacer()
-                                    }
-                                    HStack{
-                                        Text("description_description_description_description_description_description_description_description_description_description_description")
-                                            .multilineTextAlignment(.leading)
-                                            .frame(alignment: .leading)
-                                        Spacer()
-                                    }
-                                    
-                                }
-                            }
-                            
-                            .background(.blue)
                         }
-
+                        
                         .padding(.leading, 16)
                         
                         
                     }
                     .padding(.horizontal, 20)
-                        
+                    .padding(.bottom, 30)
                     
                 }
                 
-
+                
             }
             .background(.mainBack)
+            .task {
+                await fetchTasks()
+            }
         }
         
+
+        
+    }
+    
+    func fetchTasks() async {
+        do{
+            let task: [DailyTaskResponse] = try await APIClient.shared.request(
+                endpoint: "daily_tasks",
+                method: "GET",
+                responseType: [DailyTaskResponse].self
+            )
+            await MainActor.run {
+                self.tasks = task
+            }
+            print("Task: ", task)
+        }
+        catch{
+            print("Error", error)
+        }
+        
+        
+
     }
     
 }

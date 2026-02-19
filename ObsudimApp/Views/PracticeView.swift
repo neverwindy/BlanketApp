@@ -138,9 +138,11 @@ struct PracticeView: View {
     // MARK: - Текст для настроения
     var moodLabel: String {
         switch moodValue {
-        case 0..<0.33: return "плохо"
-        case 0.33..<0.66: return "нормально"
-        default: return "отлично"
+        case 0..<0.2: return "ужасно"
+        case 0.2..<0.4: return "плохо"
+        case 0.4..<0.6: return "нормально"
+        case 0.6..<0.8: return "хорошо"
+        default: return "превосходно"
         }
     }
 }

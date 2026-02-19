@@ -10,6 +10,50 @@ import Foundation
 import SwiftUI
 
 
+extension Color {
+    init(hex: String) {
+        let hex = hex
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: "#", with: "")
+
+        var int: UInt64 = 0
+        Scanner(string: hex).scanHexInt64(&int)
+
+        let r = (int >> 16) & 0xFF
+        let g = (int >> 8) & 0xFF
+        let b = int & 0xFF
+
+        self.init(
+            .sRGB,
+            red: Double(r) / 255,
+            green: Double(g) / 255,
+            blue: Double(b) / 255,
+            opacity: 1
+        )
+    }
+}
+
+struct ProgressBar: View {
+    var value: Double
+    var bgcolor: Color
+    var color: Color
+    var height: CGFloat = 44
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(bgcolor)
+
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(color)
+                    .frame(width: geo.size.width * value)
+            }
+        }
+        .frame(height: height)
+    }
+}
+
 // MARK: - Скругленный квадрат
 
 struct CustomRoundedRectangle: Shape {
