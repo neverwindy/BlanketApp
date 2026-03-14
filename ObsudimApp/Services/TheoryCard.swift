@@ -13,12 +13,12 @@ struct TheoryCardView: View {
                         .resizable()
                         .clipped()
                         .scaledToFill()
-                        .frame(width: .infinity, height: 224)
+                        .frame(maxWidth: .infinity, maxHeight: 224)
                         .cornerRadius(20)
                 } placeholder: {
                     ZStack {
                         Rectangle()
-                            .frame(width: .infinity, height: 224)
+                            .frame(maxWidth: .infinity, minHeight: 224, maxHeight: 224)
                             .foregroundStyle(.foreignBtn)
                             .cornerRadius(20)
                         ProgressView()

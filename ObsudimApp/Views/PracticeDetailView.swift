@@ -1,134 +1,171 @@
-//
-//  TestDetailView.swift
-//  ObsudimApp
-//
-//  Created by Тимофей Симонов on 25.05.2025.
-//
-
 import SwiftUI
 
-struct TestDetailView: View {
+struct PracticeDesc: Decodable {
+    let id: String
+    let title: String
+    let picture_link: String
+    let description: String
+    let time_to_read: Int
+    let questions_count: Int
+    let open: Bool
+}
+
+struct PracticeDetailView: View {
     @State private var showSheet = true
+    public var apiurl: String = ""
+    public var practice_id: String = ""
+    @State public var practice_title: String = ""
+    @State public var description: String = ""
+    @State public var imageUrl: String = ""
+    @State public var time_to_read: Int = 0
+    @State public var questions_count: Int = 0
     
-    public var test_id: String = "test_id"
-    public var test_title: String = "title"
-    public var shortDesc: String = "description_description_description_description_description_description_description_description_description_description_description"
-    public var imageUrl: String = "pic"
-            
     var body: some View {
-        NavigationStack{
-            ZStack(alignment: .top) {
-                AsyncImage(url: URL(string: imageUrl)) { image in
-                    VStack{
+        GeometryReader{ geo in
+            ScrollView{
+                VStack(spacing: 0){
+                    AsyncImage(url: URL(string: apiurl + imageUrl)) { image in
                         image
                             .resizable()
-                            .clipped()
                             .scaledToFill()
-                            .frame(maxWidth: UIScreen.main.bounds.width, maxHeight: UIScreen.main.bounds.height/1.7)
-                    }
-                } placeholder: {
+                            .frame(width: geo.size.width ,height: geo.size.height * 0.5074)
+                            .clipped()
+                            .overlay(alignment: .bottom) {
+                                LinearGradient(
+                                    stops: [
+                                        .init(color: .mainBack, location: 0),
+                                        .init(color: .mainBack.opacity(0.5), location: 0.5),
+                                        .init(color: .clear, location: 1)
+                                    ],
+                                    startPoint: .bottom,
+                                    endPoint: .top
+                                )
+                                .frame(height: 200)
+                            }  } placeholder: {
+                                Image("")
+                                    .resizable()
+                                    .scaledToFill()
+                                    .frame(width: geo.size.width ,height: geo.size.height * 0.5074)
+                            }
                     VStack{
-
-                        Rectangle()
-                            .foregroundStyle(Color.foreignBtn)
-                            .frame(maxWidth: UIScreen.main.bounds.width, maxHeight: UIScreen.main.bounds.height/1.7)
-                    }
-                }
-                
-                
-                
-                
-                ScrollView(showsIndicators: false){
-                    VStack{
-                        Rectangle()
-                            .fill(.foreignBtn)
-                            .frame(width:40, height: 4)
-                            .cornerRadius(12)
-                            .padding(8)
-                        
-                        HStack {
-                            Text(test_title)
-                                .font(.custom("SFPro-Bold", size: 24))
-                                .padding(.bottom, 5)
+                        HStack{
+                            Text(practice_title)
+                                .font(.custom("Cygre-Regular", size: 32))
+                                .fontWeight(.bold)
+                                .foregroundStyle(.titleFont)
+                                .padding(.top, -70)
                             Spacer()
                         }
-                        
-                        HStack {
-                            Text(shortDesc)
-                                .font(.custom("SFPro-Regular", size: 16))
-                            Spacer()
-                        }
-                        NavigationLink(destination: TestScreen(testid: test_id)) {
+                        .padding(.bottom,30)
+                        NavigationLink(destination: PracticeScreen(practice_id: practice_id)) {
                             Text("Начать")
-                                .frame(maxWidth: .infinity,maxHeight: 52)
+                                .frame(maxWidth: .infinity,minHeight: 48, maxHeight: 48)
                                 .padding(.horizontal,5)
-                                .background(Color(.mainBtn))
-                                .foregroundStyle(Color(.mainFontBtn))
+                                .background(Color(.darkBtn))
+                                .foregroundStyle(Color(.profile))
                                 .font(.custom("SFPro-Bold", size: 14))
                                 .cornerRadius(20)
                         }
-                        .padding(.top,20)
-                        .padding(.bottom, 40)
-
-                        HStack {
-                            Text("История")
-                                .font(.custom("SFPro-Bold", size: 18))
-                                .padding(.bottom, 5)
-                            
+                        .padding(.bottom,20)
+                        HStack{
+                            VStack(alignment: .leading){
+                                Text("Описание:")
+                                    .font(.custom("Cygre-Semibold", size: 20))
+                                Text(description)
+                                    .font(.custom("SFPro-Regular", size: 14))
+                                
+                            }
+                            .padding(.leading, 16)
+                            .padding(.vertical, 12)
                             Spacer()
                         }
+                        .frame(maxWidth: .infinity)
+                        .background(.foreignBtn)
+                        .foregroundStyle(.foreignFontBtn)
+                        .cornerRadius(28)
+                        .padding(.bottom, 10)
                         
-                        
-                        Text("Появится после прохождения")
-                            .font(.custom("SFPro-Regular", size: 16))
-                            .foregroundStyle(.foreignFontBtn)
-                        
-                            .frame(maxWidth: .infinity, minHeight: 50)
+                        HStack{
+                            HStack{
+                                VStack(alignment: .leading){
+                                    Spacer()
+                                    Text("\(time_to_read) минут")
+                                        .font(.custom("Cygre-Semibold", size: 20))
+                                    Text("на прохождение")
+                                        .font(.custom("SFPro-Regular", size: 14))
+                                    Spacer()
+                                }
+                                .padding(.leading, 16)
+                                .padding(.vertical, 12)
+                                Spacer()
+                            }
+                            .frame(maxWidth: .infinity)
                             .background(.foreignBtn)
-                            .cornerRadius(20)
+                            .foregroundStyle(.foreignFontBtn)
+                            .cornerRadius(28)
+                            Spacer()
+                            HStack{
+                                VStack(alignment: .leading){
+                                    Text("\(questions_count)  вопросов")
+                                        .font(.custom("Cygre-Semibold", size: 20))
+                                    Text("с открытыми ответами")
+                                        .font(.custom("SFPro-Regular", size: 14))
+                                    
+                                }
+                                .padding(.leading, 16)
+                                .padding(.vertical, 12)
+                                Spacer()
+                            }
+                            .frame(maxWidth: .infinity)
+                            .background(.foreignBtn)
+                            .foregroundStyle(.foreignFontBtn)
+                            .cornerRadius(28)
+                        }
                         
-                        Spacer()
                     }
-                    
-                    .padding(.leading, 20)
-                    .padding(.trailing, 20)
-                    
-                    .background(.mainBack)
-                    .frame(minWidth: UIScreen.main.bounds.width, minHeight: UIScreen.main.bounds.height)
-                    .cornerRadius(40)
-                    .padding(.top, UIScreen.main.bounds.height/2)
-                    
-                    
+                    .padding(.horizontal, 20)
                 }
-                .scrollBounceBehavior(.basedOnSize)
-                .ignoresSafeArea()
-                .frame(minWidth: UIScreen.main.bounds.width, minHeight: UIScreen.main.bounds.height)
-                
                 
             }
-
-            .ignoresSafeArea()
-
-            
-            
-            //                .navigationBarItems(leading:
-            //                                        Button(action: {print("gg")
-            //                }) {
-            //                    HStack {
-            //                        Image(systemName: "chevron.left")
-            //                        Text("Тесты")
-            //                    }
-            //                    .foregroundStyle(Color(.white))
-            //                }
-            //                )
+            .background(.mainBack)
         }
-        .onAppear {
-            NavigationTabView().NavBarHide = false
+        .ignoresSafeArea()
+        .task {
+            await fetchPractDescInfo()
         }
     }
+    
+    
+    func fetchPractDescInfo() async {
+        do{
+            let response: PracticeDesc = try await APIClient.shared.request(
+                endpoint: "exercises/\(practice_id)",
+                method: "GET",
+                responseType: PracticeDesc.self
+            )
+            await MainActor.run {
+                self.practice_title = response.title
+                self.description = response.description
+                self.imageUrl = response.picture_link
+                self.questions_count = response.questions_count
+                self.time_to_read = response.time_to_read
+            }
+            print("Score: ", response)
+        }
+        catch{
+            print("Error", error)
+        }
         
+        
+
+    }
+    
+    
 }
 
+
+
+
 #Preview {
-    TestDetailView()
+    PracticeDetailView()
 }

@@ -4,6 +4,9 @@ struct QuestionView: View {
     let question: TestScreen.TestQuestion
     let currentScore: Int?
     let onSelect: (Int) -> Void
+    let isLast: Bool
+    let onNext: () -> Void
+
 
     var body: some View {
         VStack(spacing: 16) {
@@ -14,7 +17,10 @@ struct QuestionView: View {
 
             ForEach(sortedOptions(question.answer_choices)) { option in
                 Button(action: {
-                    onSelect(option.score)
+                    onSelect(option.score);
+                    if !isLast {
+                        onNext()
+                    }
                 }) {
                     HStack {
                         Text(option.text)

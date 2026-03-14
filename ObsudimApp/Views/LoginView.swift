@@ -39,48 +39,8 @@ struct LoginView: View {
                                     Spacer()
                                 }
                                 
-                                ZStack{
-                                    Rectangle()
-                                        .cornerRadius(20)
-                                        .frame(maxWidth: .infinity,maxHeight: 52)
-                                        .padding(.horizontal,5)
-                                        .foregroundStyle(Color(.foreignBtn))
-                                    if email.isEmpty {
-                                        HStack {
-                                            Text("Почта")
-                                                .frame(height: 52)
-                                                .padding(.leading,16)
-                                                .font(.custom("SFPro-Medium", size: 14))
-                                                .foregroundStyle(Color(.notSelectedTab))
-                                            Spacer()
-                                        }
-                                    }
-                                    TextField("", text: $email)
-                                        .frame(maxWidth: .infinity,maxHeight: 52)
-                                        .padding(.leading,16)
-                                        .font(.custom("SFPro-Medium", size: 14))
-                                }
-                                ZStack{
-                                    Rectangle()
-                                        .cornerRadius(20)
-                                        .frame(maxWidth: .infinity,maxHeight: 52)
-                                        .padding(.horizontal,5)
-                                        .foregroundStyle(Color(.foreignBtn))
-                                    if password.isEmpty {
-                                        HStack {
-                                            Text("Пароль")
-                                                .frame(height: 52)
-                                                .padding(.leading,16)
-                                                .font(.custom("SFPro-Medium", size: 14))
-                                                .foregroundStyle(Color(.notSelectedTab))
-                                            Spacer()
-                                        }
-                                    }
-                                    SecureField("", text: $password)
-                                        .frame(maxWidth: .infinity,maxHeight: 52)
-                                        .padding(.leading,16)
-                                        .font(.custom("SFPro-Medium", size: 14))
-                                }
+                                CustomInputField(placeholder: "Почта", text: "",vartext: email)
+                                CustomInputField(placeholder: "Пароль", text: "",vartext: password)
                                 
                                 Text("Не помню пароль")
                                     .foregroundStyle(.linkReg)
@@ -94,8 +54,8 @@ struct LoginView: View {
                                     Text("Войти")
                                         .frame(maxWidth: .infinity,maxHeight: 52)
                                         .padding(.horizontal,5)
-                                        .background(Color(.mainBtn))
-                                        .foregroundStyle(Color(.mainFontBtn))
+                                        .background(.mainBtn)
+                                        .foregroundStyle(.profile)
                                         .font(.custom("SFPro-Bold", size: 14))
                                         .cornerRadius(20)
                                     
@@ -135,13 +95,12 @@ struct LoginRequest: Codable {
     let password: String
 }
 
-// MARK: - Модель ответа
 struct LoginResponse: Codable {
     let access_token: String
     let refresh_token: String
 }
 
-// MARK: - ViewModel
+// MARK: -
 class AuthViewModel: ObservableObject {
     @AppStorage("access_token") var accessToken: String = ""
     @AppStorage("refresh_token") var refreshToken: String = ""
@@ -149,9 +108,9 @@ class AuthViewModel: ObservableObject {
     @Published var errorMessage: String?
 
     init(){
-        if !accessToken.isEmpty {
-            isAuthenticated = true
-        }
+//        if !accessToken.isEmpty {
+//            isAuthenticated = true
+//        }
     }
     
     func login(email: String, password: String) {

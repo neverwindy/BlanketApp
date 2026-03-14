@@ -11,7 +11,7 @@ struct TheoryView: View {
     
     @EnvironmentObject var authViewModel: AuthViewModel
 
-    struct Theory: Decodable {
+    struct Theory: Codable {
         let id: String
         let theme: String
         let link_to_picture: String
@@ -43,7 +43,10 @@ struct TheoryView: View {
                             
                     }
                     .padding(.top, 60)
-                    .padding(.bottom, 90)
+                    .padding(.bottom, 30)
+                }
+                .refreshable{
+                    await fetchTheory()
                 }
                 
                 VStack{
@@ -94,6 +97,11 @@ struct TheoryView: View {
             }
             .background(.mainBack)
             .task {
+                if let cachedTheory = load(Theory.self, key: "theory"){
+                    self.theorys = [cachedTheory]
+                }
+                
+                
                 await fetchTheory()
             }
             
@@ -111,7 +119,10 @@ struct TheoryView: View {
             )
             await MainActor.run {
                 self.theorys = theory
+
             }
+            save(theory, key: "theory")
+            
             print("Theory: ", theory)
         }
         catch{

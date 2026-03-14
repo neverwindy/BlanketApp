@@ -2,6 +2,10 @@ import SwiftUI
 
 // MARK: - Models
 
+struct EducationThemeRequest: Codable {
+    let education_theme_id: String
+}
+
 struct TheoryResponse: Codable {
     let id: String
     let theme: String
@@ -39,6 +43,7 @@ struct TheoryCard: Codable, Identifiable {
 // MARK: - View
 
 struct TheoryDetailView: View {
+    @Environment(\.dismiss) var dismiss
     @EnvironmentObject var authViewModel: AuthViewModel
     @State private var theory: TheoryResponse?
     
@@ -60,7 +65,7 @@ struct TheoryDetailView: View {
                         VStack(alignment: .leading, spacing: 16) {
                             
                             Text(subtopic.subtitle)
-                                .font(.custom("SFPro-Bold", size: 22))
+                                .font(.custom("Cygre-Semibold", size: 24))
                                 .foregroundStyle(.titleFont)
                             
                             ForEach(subtopic.cards) { card in
@@ -87,23 +92,90 @@ struct TheoryDetailView: View {
                                     }
                                     
                                     Text(card.text)
-                                        .padding(.vertical, 14)
-                                        .padding(.horizontal, 16)
-                                        .background(.textBack)
-                                        .cornerRadius(20)
+                                        .font(.custom("SFPro-Medium", size: 16))
                                 }
                             }
                         }
                     }
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 90)
+                .padding(.bottom, 30)
+                
+                HStack{
+                    if #available(iOS 26.0, *) {
+                        Button {
+                            Task {
+                                await sendTheme()
+                            }
+                            dismiss()
+                        } label:
+                        {
+                            Text("Всё понял!")
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                .font(.custom("Cygre-Semibold", size: 16))
+                                .foregroundColor(.foreignFontBtn)
+
+                        }
+                        .buttonStyle(.glassProminent)
+
+                        .tint(.mainFontBtn)
+                        
+                        Button {
+                            Task {
+                                print("Est contact")
+                            }
+                        } label:
+                        {
+                            Text("Далее")
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                .font(.custom("Cygre-Semibold", size: 16))
+                                .foregroundColor(.profile)
+                        }
+                        .buttonStyle(.glassProminent)
+                        .tint(.mainBtn)
+                    } else {
+                        Button {
+                            Task {
+                                await sendTheme()
+                            }
+                            dismiss()
+                        } label:
+                        {
+                            Text("Всё понял!")
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                .font(.custom("Cygre-Semibold", size: 16))
+                                .foregroundColor(.foreignFontBtn)
+
+                        }
+                        .buttonStyle(.borderedProminent)
+
+                        .tint(.mainFontBtn)
+                        
+                        Button {
+                            Task {
+                                print("Est contact")
+                            }
+                        } label:
+                        {
+                            Text("Далее")
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                .font(.custom("Cygre-Semibold", size: 16))
+                                .foregroundColor(.profile)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(.mainBtn)
+                    }
+                }
+                .frame(height: 48)
+                .padding(.horizontal, 20)
+                .padding(.bottom, 30)
                 
             } else {
                 ProgressView()
-                    .padding()
+                    .frame(maxWidth: .infinity)
             }
         }
+        .background(.mainBack)
         .task {
             await fetchTheory()
         }
@@ -131,6 +203,27 @@ struct TheoryDetailView: View {
             print(error)
         }
     }
+    
+    func sendTheme() async {
+        do {
+            let body = EducationThemeRequest(
+                education_theme_id: theoryID
+            )
+
+            let response: EducationThemeRequest = try await APIClient.shared.request(
+                endpoint: "education/themes/complete",
+                method: "POST",
+                body: body,
+                responseType: EducationThemeRequest.self
+            )
+
+            print(response)
+
+        } catch {
+            print(error)
+        }
+    }
+    
 }
 
         // MARK: - Preview

@@ -53,7 +53,10 @@ struct MainTestsView: View {
                         }
                     }
                     .padding(.top, 80)
-                    .padding(.bottom, 90)
+                    .padding(.bottom, 30)
+                }
+                .refreshable{
+                    await fetchTests()
                 }
                 
                 VStack{

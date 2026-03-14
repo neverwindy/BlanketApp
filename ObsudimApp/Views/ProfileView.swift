@@ -8,7 +8,7 @@
 import SwiftUI
 import Charts
 
-struct ProfileInfo: Decodable{
+struct ProfileInfo: Codable{
     let id: String
     let username: String
     let email: String
@@ -25,107 +25,24 @@ struct ProfileInfo: Decodable{
     let role_id: Int
 }
 
-struct WeekScoreResponse: Decodable{
+struct WeekScoreResponse: Codable{
     let scores: [ScoreItem]
 }
 
-struct ScoreItem: Decodable{
+struct ScoreItem: Codable{
     let date: String
     let score: Int
 }
 
-struct ChartScore: Identifiable{
-    let id = UUID()
+struct ChartScore {
     let date: Date
     let score: Int
 }
 
-struct ScoreResponse: Decodable{
+struct ScoreResponse: Codable{
     let score: Int
 }
 
-import SwiftUI
-import Charts
-
-struct WeekChartView: View {
-    
-    let scores: [ChartScore]
-    
-    var body: some View {
-        VStack {
-            Chart {
-                
-                ForEach(scores) { item in
-                    
-                    // Вертикальные линии
-                    RuleMark(
-                        x: .value("Day", item.date)
-                    )
-                    .foregroundStyle(Color.blue.opacity(0.2))
-                    
-                    // Заливка
-                    AreaMark(
-                        x: .value("Day", item.date),
-                        y: .value("Score", item.score)
-                    )
-                    .interpolationMethod(.catmullRom)
-                    .foregroundStyle(
-                        LinearGradient(
-                            colors: [
-                                Color.blue.opacity(0.4),
-                                Color.blue.opacity(0.1)
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
-                    
-                    // Линия
-                    LineMark(
-                        x: .value("Day", item.date),
-                        y: .value("Score", item.score)
-                    )
-                    .interpolationMethod(.catmullRom)
-                    .lineStyle(StrokeStyle(lineWidth: 3))
-                    .foregroundStyle(Color.blue)
-                    
-                    // Точки
-                    PointMark(
-                        x: .value("Day", item.date),
-                        y: .value("Score", item.score)
-                    )
-                    .symbolSize(80)
-                    .foregroundStyle(Color.blue)
-                }
-            }
-            .frame(height: 180)
-            .chartYAxis {
-                AxisMarks(position: .leading)
-            }
-            .chartXAxis {
-                AxisMarks(values: .stride(by: .day)) { value in
-                    AxisValueLabel {
-                        if let date = value.as(Date.self) {
-                            Text(shortWeekday(date))
-                        }
-                    }
-                }
-            }
-        }
-        .padding()
-        .background(Color.gray.opacity(0.15))
-        .cornerRadius(20)
-        .padding()
-        
-    }
-    
-    func shortWeekday(_ date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ru_RU")
-        formatter.dateFormat = "EE"
-        return formatter.string(from: date).uppercased()
-    }
-}
 
 
 struct ProfileView: View {
@@ -135,105 +52,127 @@ struct ProfileView: View {
     }
     
     @State private var completed: Int = 0
-    @State private var username: String = "User"
+    @State private var profile: ProfileInfo?
     @State private var chartScores: [ChartScore] = []
 
         
     
     var body: some View {
-        NavigationStack{
-            ScrollView{
-                VStack(alignment: .leading){
-                    Image(.profileFiller)
-                        .resizable()
-                        .scaledToFit()
-//                        .overlay(alignment: .bottom) {
-//                            LinearGradient(
-//                                stops: [
-//                                    .init(color: .mainBack, location: 0),
-//                                    .init(color: .mainBack.opacity(0.5), location: 0.5),
-//                                    .init(color: .clear, location: 0.8)
-//                                ],
-//                                startPoint: .bottom,
-//                                endPoint: .top
-//                            )
-//                            .frame(height: 100)
-//                        }
-                    VStack(alignment: .leading){
-                        Text(username)
-                            .padding(.top, 30)
-                            .font(.custom("Cygre-Regular", size: 32))
-                            .foregroundStyle(.titleFont)
-
-                        Text("Ментальное здоровье")
-                            .padding(.top,5)
-                            .font(.custom("Cygre-SemiBold", size: 20))
-                            .foregroundStyle(.titleFont)
-  
-                        GeometryReader{ geo in
-                            let fullWidth = geo.size.width
-                            let filledWidth = fullWidth * progress
-                            let remainingWidth = fullWidth - filledWidth
+            ZStack{
+                ScrollView(showsIndicators: false){
+                    VStack(alignment: .leading, spacing: 0){
+                        Image(.profileFiller)
+                            .resizable()
+                            .clipped()
+                            .scaledToFill()
+                            .frame(maxWidth: UIScreen.main.bounds.width, maxHeight: UIScreen.main.bounds.height/1.7)
+                        //                        .overlay(alignment: .bottom) {
+                        //                            LinearGradient(
+                        //                                stops: [
+                        //                                    .init(color: .mainBack, location: 0),
+                        //                                    .init(color: .mainBack.opacity(0.5), location: 0.5),
+                        //                                    .init(color: .clear, location: 0.8)
+                        //                                ],
+                        //                                startPoint: .bottom,
+                        //                                endPoint: .top
+                        //                            )
+                        //                            .frame(height: 100)
+                        //                        }
+                        VStack(alignment: .leading){
+                            Text(profile?.username ?? " ")
+                                .padding(.top, 30)
+                                .font(.custom("Cygre-Regular", size: 32))
+                                .foregroundStyle(.titleFont)
                             
-                            ZStack(alignment: .leading){
-                                Rectangle()
-                                    .frame(height: 54)
-                                    .cornerRadius(28)
-                                    .foregroundStyle(
-                                            completed <= 10 ? .red.opacity(0.5) :
-                                            completed <= 20 ? .yellow.opacity(0.5) :
-                                            completed <= 40 ? .green.opacity(0.5) :
-                                                    .gray.opacity(0.5)
-                                            
-                                    )
-                                ZStack{
+                            Text("Ментальное здоровье")
+                                .padding(.top,5)
+                                .font(.custom("Cygre-SemiBold", size: 20))
+                                .foregroundStyle(.titleFont)
+                            
+                            GeometryReader{ geo in
+                                let fullWidth = geo.size.width
+                                let filledWidth = fullWidth * progress
+                                let remainingWidth = fullWidth - filledWidth
+                                
+                                ZStack(alignment: .leading){
                                     Rectangle()
                                         .frame(height: 54)
-                                        .frame(width: progress == 0 ? geo.size.width/5 : filledWidth)
                                         .cornerRadius(28)
                                         .foregroundStyle(
+                                            completed <= 10 ? .red.opacity(0.5) :
+                                                completed <= 20 ? .yellow.opacity(0.5) :
+                                                completed <= 40 ? .green.opacity(0.5) :
+                                                    .gray.opacity(0.5)
+                                            
+                                        )
+                                    ZStack{
+                                        Rectangle()
+                                            .frame(height: 54)
+                                            .frame(width: progress == 0 ? geo.size.width/5 : filledWidth)
+                                            .cornerRadius(28)
+                                            .foregroundStyle(
                                                 completed <= 10 ? .red :
-                                                completed <= 20 ? .yellow :
-                                                completed <= 40 ? .green :
+                                                    completed <= 20 ? .yellow :
+                                                    completed <= 40 ? .green :
                                                         .gray
                                                 
+                                            )
+                                        Text("\(completed)")
+                                            .font(.custom("Cygre-SemiBold", size: 24))
+                                            .padding(.bottom,4)
+                                    }
+                                    Text("\(total)")
+                                        .frame(width: remainingWidth)
+                                        .position(
+                                            x: filledWidth + remainingWidth / 2,
+                                            y: (geo.size.height / 2) - 2
                                         )
-                                    Text("\(completed)")
                                         .font(.custom("Cygre-SemiBold", size: 24))
-                                        .padding(.bottom,4)
+                                    
+                                    
                                 }
-                                Text("\(total)")
-                                    .frame(width: remainingWidth)
-                                    .position(
-                                        x: filledWidth + remainingWidth / 2,
-                                        y: (geo.size.height / 2) - 2
-                                    )
-                                    .font(.custom("Cygre-SemiBold", size: 24))
-
-                                
                             }
+                            .frame(height: 54)
+                            Text("Нужно набрать ещё \(total - completed) очков")
+                                .font(.custom("Cygre-SemiBold", size: 16))
+                                .foregroundStyle(.titleFont)
+                            
+                            Text("Непрерывная забота")
+                                .padding(.top,5)
+                                .font(.custom("Cygre-SemiBold", size: 20))
+                                .foregroundStyle(.titleFont)
+                            
+                            CustomWeekChart(values: chartValues(from: chartScores), days: chartDays(from: chartScores))
+                                .padding(.bottom, 80)
                         }
-                        .frame(height: 54)
-                        Text("Нужно набрать ещё \(total - completed) очков")
-                            .font(.custom("Cygre-SemiBold", size: 16))
-                            .foregroundStyle(.titleFont)
+                        .padding(.horizontal, 20)
                         
-                        WeekChartView(scores:  chartScores)
-                            .padding(.bottom, 80)
+                        
                     }
-                    .padding(.horizontal, 20)
-                    
+                }
+                .ignoresSafeArea()
+                .task {
+                    if let cachedProfile = load(ProfileInfo.self, key: "profile"){
+                        self.profile = cachedProfile
+                    }
+                    if let cachedScore = load(ScoreResponse.self, key: "score"){
+                        self.completed = cachedScore.score
+                    }
+                    if let cachedWeek = load(WeekScoreResponse.self, key: "weekscore"){
+                        let parsed = parseScores(cachedWeek)
+                        self.chartScores = fillWeek(scores: parsed)
+                    }
+                    await fetchProfInfo()
+                    await fetchScore()
+                    await fetchWeekScores()
                     
                 }
-            }
-            .ignoresSafeArea()
-            .task {
-                await fetchScore()
-                await fetchWeekScores()
-                await fetchProfInfo()
-            }
-
+                .background(.mainBack)
+            
         }
+            .ignoresSafeArea()
+            .toolbarBackground(.hidden, for: .navigationBar)
+
         
         
 
@@ -249,6 +188,8 @@ struct ProfileView: View {
             await MainActor.run {
                 self.completed = response.score
             }
+            save(response, key: "score")
+            
             print("Score: ", response)
         }
         catch{
@@ -267,8 +208,10 @@ struct ProfileView: View {
                 responseType: ProfileInfo.self
             )
             await MainActor.run {
-                self.username = response.username
+                self.profile = response
             }
+            save(response, key: "profile")
+            
             print("Score: ", response)
         }
         catch{
@@ -299,6 +242,8 @@ struct ProfileView: View {
                 responseType: WeekScoreResponse.self
             )
             
+            save(response, key: "weekscore")
+            
             let parsed = parseScores(response)
             
             await MainActor.run {
@@ -322,6 +267,21 @@ struct ProfileView: View {
             }?.score ?? 0
             
             return ChartScore(date: date, score: score)
+        }
+    }
+    
+    func chartValues(from scores: [ChartScore]) -> [CGFloat] {
+        scores.map { CGFloat($0.score) }
+    }
+
+    func chartDays(from scores: [ChartScore]) -> [String] {
+        
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "ru_RU")
+        formatter.dateFormat = "EE" // П В С ...
+        
+        return scores.map {
+            formatter.string(from: $0.date).uppercased()
         }
     }
     

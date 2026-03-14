@@ -40,7 +40,7 @@ class APIClient {
         }
         
         #if DEBUG
-        print("📥 RAW RESPONSE from \(endpoint):")
+        print("RAW RESPONSE from \(endpoint):")
         if let json = String(data: data, encoding: .utf8) {
             print(json)
         }

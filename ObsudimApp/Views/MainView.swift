@@ -107,32 +107,52 @@ struct MainView: View {
                         // MARK: - Ежедневные задачи
                         VStack{
                             ForEach(tasks, id: \.id) { task in
-                                HStack{
-                                    
-                                    VStack{
-                                        
-                                        HStack{
-                                            Text(task.title)
-                                                .padding(.bottom, 5)
-                                                .font(.custom("SFPro-Bold", size: 14))
-                                                .foregroundStyle(task.is_complete ? .profile : .foreignFontBtn)
-                                            Spacer()
-                                        }
-                                        HStack{
-                                            Text(task.short_description)
-                                                .multilineTextAlignment(.leading)
-                                                .frame(alignment: .leading)
-                                                .font(.custom("SFPro-Medium", size: 14))
+                                
+                                NavigationLink(
+                                    destination: {
+                                        switch task.type {
+                                        case 1:
+                                            TheoryDetailView(theoryID: task.destination_id)
+                                        case 2:
+                                            NotesView()
+                                        case 3:
+                                            TestScreen(testid: task.destination_id)
+                                        default:
+                                            Screen404()
                                             
-                                                .foregroundStyle(task.is_complete ? .profile : .foreignFontBtn)
-                                            Spacer()
                                         }
-                                        
                                     }
-                                    .padding(20)
+                                ) {
+                                    HStack{
+                                        
+                                        VStack{
+                                            
+                                            HStack{
+                                                Text(task.title)
+                                                    .padding(.bottom, 5)
+                                                    .font(.custom("SFPro-Bold", size: 14))
+                                                    .foregroundStyle(task.is_complete ? .profile : .foreignFontBtn)
+                                                Spacer()
+                                            }
+                                            HStack{
+                                                Text(task.short_description)
+                                                    .multilineTextAlignment(.leading)
+                                                    .frame(alignment: .leading)
+                                                    .font(.custom("SFPro-Medium", size: 14))
+                                                
+                                                    .foregroundStyle(task.is_complete ? .profile : .foreignFontBtn)
+                                                Spacer()
+                                            }
+                                            
+                                        }
+                                        .padding(20)
+                                    }
+                                    .background(task.is_complete ? .mainBtn : .foreignBtn )
+                                    .cornerRadius(28)
+                                    
                                 }
-                                .background(task.is_complete ? .mainBtn : .foreignBtn )
-                                .cornerRadius(28)
+                                .disabled(task.is_complete)
+                                
                             }
                             
                         }
@@ -149,10 +169,13 @@ struct MainView: View {
                 
             }
             .background(.mainBack)
-            .task {
-                await fetchTasks()
+            .onAppear{
+                Task {
+                    await fetchTasks()
+                }
             }
         }
+        .navigationBarHidden(true)
         
 
         

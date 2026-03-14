@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct PracticeView: View {
+struct NotesView: View {
     @State private var selectedDate = Date()
     @State private var noteText = ""
     @State private var moodValue: CGFloat = 0.5
@@ -276,6 +276,6 @@ struct PrimaryButtonStyle: ButtonStyle {
 
 
 #Preview {
-    PracticeView()
+    NotesView()
 }
 

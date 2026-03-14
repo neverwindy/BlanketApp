@@ -109,6 +109,164 @@ struct CustomRoundedRectangle: Shape {
 
 // MARK: - Slider
 
+struct CustomWeekChart: View {
+    
+    var values: [CGFloat] = [40,20,10,0,40,40,30]
+    var days = ["ПН","ВТ","СР","ЧТ","ПТ","СБ","ВС"]
+    var yLabels: [CGFloat] = [0,20,40]
+    let leftPadding: CGFloat = 28
+    
+    let maxValue: CGFloat = 40
+    
+    var body: some View {
+        VStack(spacing: 12) {
+            
+            GeometryReader { geo in
+                
+                let width = geo.size.width - leftPadding - (leftPadding*1.5)
+                let height = geo.size.height
+                let startX = leftPadding*1.5
+                let stepX = width / CGFloat(values.count - 1)
+            
+                ZStack {
+                    
+                    // MARK: Horizontal grid lines
+                    
+                    ForEach(yLabels, id: \.self) { value in
+                        
+                        let y = height - (value / maxValue) * height
+                        
+                        Path { path in
+                            path.move(to: CGPoint(x: startX-(width/20), y: y))
+                            path.addLine(to: CGPoint(x: startX + width + (width/20), y: y))
+                        }
+                        .stroke(Color.white, lineWidth: 2)
+                    }
+                    
+                    // MARK: Chisla sleva
+                    
+                    ForEach(yLabels, id: \.self) { value in
+                        
+                        let y = height - (value / maxValue) * height
+                        
+                        Text("\(Int(value))")
+                            .font(.custom("Cygre-SemiBold", size: 14))
+                            .foregroundColor(.titleFont)
+                            .position(x: 12, y: y-5)
+                    }
+                    
+                    // MARK: Vertical grid lines
+                    ForEach(values.indices, id:\.self) { i in
+                        Path { path in
+                            let x = startX + CGFloat(i) * stepX
+                            path.move(to: CGPoint(x: x, y: height))
+                            path.addLine(to: CGPoint(x: x, y: height - (values[i] / maxValue) * height))
+                        }
+                        .stroke(Color.blue.opacity(0.25), lineWidth: 2)
+                    }
+                    
+                    
+                    // MARK: Area fill
+                    Path { path in
+                        
+                        for i in values.indices {
+                            let x = startX + CGFloat(i) * stepX
+                            let y = height - (values[i] / maxValue) * height
+                            
+                            if i == 0 {
+                                path.move(to: CGPoint(x: x, y: y))
+                            } else {
+                                path.addLine(to: CGPoint(x: x, y: y))
+                            }
+                        }
+                        
+                        path.addLine(to: CGPoint(x: width + startX, y: height))
+                        path.addLine(to: CGPoint(x: startX, y: height))
+                        path.closeSubpath()
+                        
+                    }
+                    .fill(
+                        .mainBtn.opacity(0.3)
+//                        LinearGradient(
+//                            colors: [
+//                                Color.blue.opacity(0.35),
+//                                Color.blue.opacity(0.1)
+//                            ],
+//                            startPoint: .top,
+//                            endPoint: .bottom
+//                        )
+                    )
+                    
+                    
+                    // MARK: Line
+                    Path { path in
+                        
+                        for i in values.indices {
+                            let x = startX + CGFloat(i) * stepX
+                            let y = height - (values[i] / maxValue) * height
+                            
+                            if i == 0 {
+                                path.move(to: CGPoint(x: x, y: y))
+                            } else {
+                                path.addLine(to: CGPoint(x: x, y: y))
+                            }
+                        }
+                    }
+                    .stroke(.mainBtn, style: StrokeStyle(lineWidth: 4))
+                    
+                    
+                    // MARK: Points
+                    ForEach(values.indices, id:\.self) { i in
+                        
+                        let x = startX + CGFloat(i) * stepX
+                        let y = height - (values[i] / maxValue) * height
+                        
+                        Circle()
+                            .fill(.mainTitleFont)
+                            .frame(width: 10, height: 10)
+                            .position(x: x, y: y)
+                    }
+                }
+            }
+            .frame(height: 70)
+            .padding(.leading, 15)
+            .padding(.trailing, 10)
+            
+            
+            // MARK: Days labels
+            GeometryReader { geo in
+                
+                let width = geo.size.width - leftPadding - (leftPadding*1.5)
+                let stepX = width / CGFloat(days.count - 1)
+                let startX = leftPadding*1.5
+                
+                ZStack {
+                    
+                    ForEach(days.indices, id:\.self) { i in
+                        
+                        let x = startX + CGFloat(i) * stepX
+                        
+                        Text(days[i])
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundColor(.titleFont)
+                            .position(x: x, y: 10)
+                    }
+                }
+            }
+            .padding(.horizontal, 11)
+            .frame(height: 20)
+        }
+        .padding(.top, 20)
+        .padding(14)
+        .background(
+            RoundedRectangle(cornerRadius: 28)
+                .fill(.foreignBtn)
+        )
+    }
+}
+
+
+
 struct CustomSlider: View {
     @Binding var value: CGFloat
     
@@ -167,6 +325,52 @@ struct CustomSlider: View {
         .frame(height: handleHeight)
     }
 }
+
+
+
+struct CustomInputField: View {
+    var placeholder: String = ""
+    var text : String = ""
+   @State var vartext: String = ""
+    var secure: Bool = false
+    
+    
+    var body: some View {
+        ZStack{
+            Rectangle()
+                .cornerRadius(20)
+                .frame(maxWidth: .infinity,maxHeight: 52)
+                .padding(.horizontal,5)
+                .foregroundStyle(Color(.foreignBtn))
+            if vartext.isEmpty {
+                HStack {
+                    Text(placeholder)
+                        .frame(height: 52)
+                        .padding(.leading,16)
+                        .font(.custom("SFPro-Medium", size: 14))
+                        .foregroundStyle(Color(.notSelectedTab))
+                    Spacer()
+                }
+            }
+            if secure {
+                SecureField("", text: $vartext)
+                    .frame(maxWidth: .infinity,maxHeight: 52)
+                    .padding(.leading,16)
+                    .font(.custom("SFPro-Medium", size: 14))
+            }
+            else {
+                TextField("", text: $vartext)
+                    .frame(maxWidth: .infinity,maxHeight: 52)
+                    .padding(.leading,16)
+                    .font(.custom("SFPro-Medium", size: 14))
+            }
+            
+        }
+    }
+}
+
+
+
 
 #Preview {
     CV3()

@@ -43,7 +43,10 @@ struct TestScreen: View {
                         currentScore: selectedScores[currentQuestionIndex],
                         onSelect: { score in
                             selectedScores[currentQuestionIndex] = score
-                        }
+                        },
+                        isLast: currentQuestionIndex == testData.count - 1,
+                        onNext: { currentQuestionIndex += 1 }
+                        
                         
                     )
 
