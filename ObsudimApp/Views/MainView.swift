@@ -153,6 +153,7 @@ struct MainView: View {
                 await fetchTasks()
             }
         }
+        .navigationBarHidden(true)
         
 
         

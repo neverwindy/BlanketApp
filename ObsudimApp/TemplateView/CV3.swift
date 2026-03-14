@@ -76,33 +76,41 @@ struct CV3: View {
 //        }
         VStack{
 //            CustomSlider(value: $sliderValue, fillColor: .red, backgroundColor: .gray, handleWidth: 4, handleHeight: 44, cornerRadius:16)
-            TabView(selection: $selectedTab){
-                Text("План")
-                    .tag("Plan")
-                    .tabItem {
-                        Image(systemName: "house.fill")
-                        Text("План")
-                    }
-                TheoryView()
-                    .tag("Theory")
-                    .tabItem {
-                        Image(systemName: "book.closed.fill")
-                        Text("Теория")
-                    }
-                Text("Практика")
-                    .tag("Practice")
-                    .tabItem {
-                        Image(systemName: "face.smiling.inverse")
-                        Text("Практика")
-                    }
-                MainTestsView()
-                    .tag("Tests")
-                    .tabItem{
-                        Image(systemName: "chart.bar.fill")
-                        Text("Тесты")
-                    }
-                
-            }
+//            TabView(selection: $selectedTab){
+//                Text("План")
+//                    .tag("Plan")
+//                    .tabItem {
+//                        Image(systemName: "house.fill")
+//                        Text("План")
+//                    }
+//                TheoryView()
+//                    .tag("Theory")
+//                    .tabItem {
+//                        Image(systemName: "book.closed.fill")
+//                        Text("Теория")
+//                    }
+//                Text("Практика")
+//                    .tag("Practice")
+//                    .tabItem {
+//                        Image(systemName: "face.smiling.inverse")
+//                        Text("Практика")
+//                    }
+//                MainTestsView()
+//                    .tag("Tests")
+//                    .tabItem{
+//                        Image(systemName: "chart.bar.fill")
+//                        Text("Тесты")
+//                    }
+//                
+//            }
+            
+            Image(.header)
+                .resizable()
+                .scaledToFill()
+                .frame(height: 189)
+            Rectangle()
+                .frame(height: 189)
+                .foregroundStyle(.blue)
         }
     }
 }

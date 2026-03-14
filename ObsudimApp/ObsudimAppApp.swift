@@ -10,6 +10,7 @@ import UIKit
 
 @main
 struct ObsudimAppApp: App {
+
     @StateObject var tabBarVM = TabBarViewModel()
     @StateObject private var viewModel = AuthViewModel()
     

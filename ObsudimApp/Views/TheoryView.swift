@@ -43,7 +43,7 @@ struct TheoryView: View {
                             
                     }
                     .padding(.top, 60)
-                    .padding(.bottom, 90)
+                    .padding(.bottom, 30)
                 }
                 
                 VStack{

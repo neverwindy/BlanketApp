@@ -97,7 +97,7 @@ struct TheoryDetailView: View {
                     }
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 90)
+                .padding(.bottom, 30)
                 
             } else {
                 ProgressView()

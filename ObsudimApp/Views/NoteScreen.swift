@@ -24,15 +24,6 @@ struct NoteScreen: View {
         ScrollView(.vertical, showsIndicators: false) {
             HStack{
                 if #available(iOS 26.0, *) {
-                    Button(action: {}) {
-                        Image(systemName: "chevron.left")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(height: 20)
-                            .foregroundColor(.foreignFontBtn)
-                            .padding(13)
-                    }
-                    .buttonStyle(.glass)
                     
                     Spacer()
                     

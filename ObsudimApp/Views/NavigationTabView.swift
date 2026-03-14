@@ -144,6 +144,8 @@ struct NavigationTabView: View {
                 {}
                 
             }
+            .toolbarBackground(.hidden, for: .navigationBar)
+            
         }
         
         

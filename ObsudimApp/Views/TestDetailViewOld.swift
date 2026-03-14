@@ -130,5 +130,5 @@ struct TestDetailViewOld: View {
 }
 
 #Preview {
-    TestDetailView()
+    TestDetailViewOld()
 }
