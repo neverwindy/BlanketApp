@@ -180,9 +180,6 @@ struct PracticeView: View {
                 .ignoresSafeArea()
                 .background(.mainBack)
                 .padding(.bottom, 30)
-                .refreshable{
-                    await fetchPractice()
-                }
             }
         }
         .task {
