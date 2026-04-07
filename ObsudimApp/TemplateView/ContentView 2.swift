@@ -402,11 +402,11 @@
 //    }
 //}
 //
-struct ContentView_Previews2: PreviewProvider {
-    static var previews: some View {
-        ContentView2()
-            
-    }
-}
+//struct ContentView_Previews2: PreviewProvider {
+//    static var previews: some View {
+//        ContentView2()
+//            
+//    }
+//}
 //
 //

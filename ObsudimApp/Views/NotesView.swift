@@ -13,6 +13,8 @@ struct NotesView: View {
     @State private var moodValue: CGFloat = 0.5
     @State private var displayedMonth = Date()
     
+    @Environment(\.dismiss) private var dismiss
+    
     init() {
             UIScrollView.appearance().bounces = false
         }
@@ -73,22 +75,10 @@ struct NotesView: View {
                             .foregroundStyle(.titleFont)
                             .padding(.bottom, 10)
                         
-                        VStack {
-//                            Slider(value: $moodValue, in: 0...1)
-//                                .accentColor(.blue)
-                            
-                            CustomSlider(value: $moodValue, fillColor: .mainBtn, backgroundColor: .mainBack, handleWidth: 4, handleHeight: 44, cornerRadius:16)
-                            
-                            Text(moodLabel)
-                                .padding(10)
-                                .font(.custom("Cygre-SemiBold", size: 12))
-                                .foregroundColor(.mainFontBtn)
-                                .background(.mainBtn)
-                                .cornerRadius(12)
-                        }
-                        .padding(16)
-                        .background(.foreignBtn)
-                        .cornerRadius(28)
+                        MoodScale()
+                            .padding(16)
+                            .background(.foreignBtn)
+                            .cornerRadius(28)
                     }
                     .padding(.horizontal, 20)
                     .padding(.top, 10)
@@ -99,7 +89,7 @@ struct NotesView: View {
             }
             VStack{
                 HStack{
-                    Button(action: {}) {
+                    Button(action: {dismiss()}) {
                         Image(systemName: "chevron.left")
                             .resizable()
                             .scaledToFit()
@@ -131,6 +121,7 @@ struct NotesView: View {
                 Spacer()
             }
         }
+        .navigationBarBackButtonHidden(true)
         .background(.mainFontBtn)
     }
 
@@ -200,22 +191,26 @@ struct CalendarGrid: View {
                     .foregroundColor(.white.opacity(0.8))
             }
             
-            ForEach(days, id: \.self) { day in
+            ForEach(Array(days.enumerated()), id: \.offset) { index, day in
                 if day == Date.distantPast {
                     Color.clear
                         .frame(height: 30)
                 } else {
+                    let isSelected = Calendar.current.isDate(
+                        day,
+                        inSameDayAs: selectedDate
+                    )
+                    
                     Button {
-                        selectedDate = day
+                        selectedDate = Calendar.current.startOfDay(for: day)
                     } label: {
                         Text("\(Calendar.current.component(.day, from: day))")
                             .frame(maxWidth: .infinity, minHeight: 30)
                             .font(.custom("SFPro-Medium", size: 18))
                             .padding(6)
-                            .background(Calendar.current.isDate(day, inSameDayAs: selectedDate) ? Color.white : Color.clear)
-                            .foregroundColor(Calendar.current.isDate(day, inSameDayAs: selectedDate) ? .mainBtn : .white)
+                            .background(isSelected ? Color.white : Color.clear)
+                            .foregroundColor(isSelected ? .mainBtn : .white)
                             .clipShape(Circle())
-                            
                     }
                 }
             }
@@ -224,26 +219,33 @@ struct CalendarGrid: View {
     
     private func makeDays() -> [Date] {
         let calendar = Calendar.current
-        guard let monthInterval = calendar.dateInterval(of: .month, for: displayedMonth) else { return [] }
         
-        var days: [Date] = []
-        var current = monthInterval.start
-        
-        // День недели первого дня месяца (1 = воскресенье, 2 = понедельник и т.д.)
-        let weekday = calendar.component(.weekday, from: current)
-        
-        // Сдвигаем так, чтобы неделя начиналась с понедельника
-        let weekdayOffset = (weekday + 5) % 7  // делает понедельник = 0
-        
-        // Добавляем пустые "заглушки" до начала месяца
-        for _ in 0..<weekdayOffset {
-            days.append(Date.distantPast) // фиктивные даты
+        guard let monthInterval = calendar.dateInterval(of: .month, for: displayedMonth),
+              let daysRange = calendar.range(of: .day, in: .month, for: displayedMonth)
+        else {
+            return []
         }
         
-        // Добавляем реальные дни месяца
-        while current < monthInterval.end {
-            days.append(current)
-            current = calendar.date(byAdding: .day, value: 1, to: current)!
+        var days: [Date] = []
+        
+        let firstDay = calendar.startOfDay(for: monthInterval.start)
+        
+        // День недели (1 = воскресенье)
+        let weekday = calendar.component(.weekday, from: firstDay)
+        
+        // Смещение под ПН = 0
+        let weekdayOffset = (weekday + 5) % 7
+        
+        // Заглушки
+        for _ in 0..<weekdayOffset {
+            days.append(Date.distantPast)
+        }
+        
+
+        for day in daysRange {
+            if let date = calendar.date(byAdding: .day, value: day - 1, to: firstDay) {
+                days.append(calendar.startOfDay(for: date))
+            }
         }
         
         return days
@@ -259,7 +261,7 @@ struct PrimaryButtonStyle: ButtonStyle {
                 .padding(.vertical,20)
                 .background(.mainTitleFont.opacity(configuration.isPressed ? 0.8 : 1))
                 .cornerRadius(30)
-                .foregroundColor(.mainFontBtn)
+                .foregroundColor(.profile)
                 .shadow(color: Color.black.opacity(0.9), radius: 0, x: 0, y: 0)
                 .glassEffect(.regular.interactive())
         } else {
@@ -268,7 +270,7 @@ struct PrimaryButtonStyle: ButtonStyle {
                 .padding(.vertical, 20)
                 .background(.mainTitleFont.opacity(configuration.isPressed ? 0.8 : 1))
                 .cornerRadius(30)
-                .foregroundColor(.mainFontBtn)
+                .foregroundColor(.profile)
                 .shadow(color: Color.black.opacity(0.9), radius: 0, x: 0, y: 0)
         }
     }

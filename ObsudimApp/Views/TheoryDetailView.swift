@@ -120,19 +120,19 @@ struct TheoryDetailView: View {
 
                         .tint(.mainFontBtn)
                         
-                        Button {
-                            Task {
-                                print("Est contact")
-                            }
-                        } label:
-                        {
-                            Text("Далее")
-                                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                .font(.custom("Cygre-Semibold", size: 16))
-                                .foregroundColor(.profile)
-                        }
-                        .buttonStyle(.glassProminent)
-                        .tint(.mainBtn)
+//                        Button {
+//                            Task {
+//                                print("Est contact")
+//                            }
+//                        } label:
+//                        {
+//                            Text("Далее")
+//                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+//                                .font(.custom("Cygre-Semibold", size: 16))
+//                                .foregroundColor(.profile)
+//                        }
+//                        .buttonStyle(.glassProminent)
+//                        .tint(.mainBtn)
                     } else {
                         Button {
                             Task {
@@ -151,19 +151,19 @@ struct TheoryDetailView: View {
 
                         .tint(.mainFontBtn)
                         
-                        Button {
-                            Task {
-                                print("Est contact")
-                            }
-                        } label:
-                        {
-                            Text("Далее")
-                                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                .font(.custom("Cygre-Semibold", size: 16))
-                                .foregroundColor(.profile)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .tint(.mainBtn)
+//                        Button {
+//                            Task {
+//                                print("Est contact")
+//                            }
+//                        } label:
+//                        {
+//                            Text("Далее")
+//                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+//                                .font(.custom("Cygre-Semibold", size: 16))
+//                                .foregroundColor(.profile)
+//                        }
+//                        .buttonStyle(.borderedProminent)
+//                        .tint(.mainBtn)
                     }
                 }
                 .frame(height: 48)

@@ -369,6 +369,90 @@ struct CustomInputField: View {
     }
 }
 
+struct GamifcationScale: View {
+    let total: Int = 40
+    
+    @State var completed: Int = 0
+    
+    var progress: CGFloat {
+        total == 0 ? 0 : CGFloat(completed) / CGFloat(total)
+    }
+    
+    
+    
+    var body: some View {
+        GeometryReader{ geo in
+            let fullWidth = geo.size.width
+            let filledWidth = fullWidth * progress
+            let remainingWidth = fullWidth - filledWidth
+            
+            ZStack(alignment: .leading){
+                Rectangle()
+                    .frame(height: 54)
+                    .cornerRadius(28)
+                    .foregroundStyle(
+                        completed <= 10 ? .red.opacity(0.5) :
+                            completed <= 20 ? .yellow.opacity(0.5) :
+                            completed <= 40 ? .green.opacity(0.5) :
+                                .gray.opacity(0.5)
+                        
+                    )
+                ZStack{
+                    Rectangle()
+                        .frame(height: 54)
+                        .frame(width: progress == 0 ? geo.size.width/5 : filledWidth)
+                        .cornerRadius(28)
+                        .foregroundStyle(
+                            completed <= 10 ? .red :
+                                completed <= 20 ? .yellow :
+                                completed <= 40 ? .green :
+                                    .gray
+                            
+                        )
+                    Text("\(completed)")
+                        .font(.custom("Cygre-SemiBold", size: 24))
+                        .padding(.bottom,4)
+                }
+                Text("\(total)")
+                    .frame(width: remainingWidth)
+                    .position(
+                        x: filledWidth + remainingWidth / 2,
+                        y: (geo.size.height / 2) - 2
+                    )
+                    .font(.custom("Cygre-SemiBold", size: 24))
+                
+                
+            }
+        }
+    }
+}
+struct MoodScale: View {
+    @State var moodValue: CGFloat = 0.5
+    
+    var moodLabel: String {
+        switch moodValue {
+        case 0..<0.2: return "ужасно"
+        case 0.2..<0.4: return "плохо"
+        case 0.4..<0.6: return "нормально"
+        case 0.6..<0.8: return "хорошо"
+        default: return "превосходно"
+        }
+    }
+    
+    var body: some View {
+        VStack {
+            CustomSlider(value: $moodValue, fillColor: .mainBtn, backgroundColor: .mainBack, handleWidth: 4, handleHeight: 44, cornerRadius:16)
+            
+            Text(moodLabel)
+                .padding(10)
+                .font(.custom("Cygre-SemiBold", size: 12))
+                .foregroundColor(.mainFontBtn)
+                .background(.mainBtn)
+                .cornerRadius(12)
+        }
+    }
+}
+
 
 
 

@@ -47,9 +47,6 @@ struct ScoreResponse: Codable{
 
 struct ProfileView: View {
     let total: Int = 40
-    var progress: CGFloat {
-        total == 0 ? 0 : CGFloat(completed) / CGFloat(total)
-    }
     
     @State private var completed: Int = 0
     @State private var profile: ProfileInfo?
@@ -89,50 +86,9 @@ struct ProfileView: View {
                                 .font(.custom("Cygre-SemiBold", size: 20))
                                 .foregroundStyle(.titleFont)
                             
-                            GeometryReader{ geo in
-                                let fullWidth = geo.size.width
-                                let filledWidth = fullWidth * progress
-                                let remainingWidth = fullWidth - filledWidth
-                                
-                                ZStack(alignment: .leading){
-                                    Rectangle()
-                                        .frame(height: 54)
-                                        .cornerRadius(28)
-                                        .foregroundStyle(
-                                            completed <= 10 ? .red.opacity(0.5) :
-                                                completed <= 20 ? .yellow.opacity(0.5) :
-                                                completed <= 40 ? .green.opacity(0.5) :
-                                                    .gray.opacity(0.5)
-                                            
-                                        )
-                                    ZStack{
-                                        Rectangle()
-                                            .frame(height: 54)
-                                            .frame(width: progress == 0 ? geo.size.width/5 : filledWidth)
-                                            .cornerRadius(28)
-                                            .foregroundStyle(
-                                                completed <= 10 ? .red :
-                                                    completed <= 20 ? .yellow :
-                                                    completed <= 40 ? .green :
-                                                        .gray
-                                                
-                                            )
-                                        Text("\(completed)")
-                                            .font(.custom("Cygre-SemiBold", size: 24))
-                                            .padding(.bottom,4)
-                                    }
-                                    Text("\(total)")
-                                        .frame(width: remainingWidth)
-                                        .position(
-                                            x: filledWidth + remainingWidth / 2,
-                                            y: (geo.size.height / 2) - 2
-                                        )
-                                        .font(.custom("Cygre-SemiBold", size: 24))
-                                    
-                                    
-                                }
-                            }
-                            .frame(height: 54)
+                            GamifcationScale(completed: completed)
+                                .frame(height: 54)
+                            
                             Text("Нужно набрать ещё \(total - completed) очков")
                                 .font(.custom("Cygre-SemiBold", size: 16))
                                 .foregroundStyle(.titleFont)
@@ -143,12 +99,23 @@ struct ProfileView: View {
                                 .foregroundStyle(.titleFont)
                             
                             CustomWeekChart(values: chartValues(from: chartScores), days: chartDays(from: chartScores))
-                                .padding(.bottom, 80)
+                            
+                            NavigationLink(destination: TasksView()) {
+                                Text("Задачи")
+                                    .frame(maxWidth: .infinity,minHeight: 52)
+                                    .padding(.horizontal,5)
+                                    .background(Color(.darkBtn))
+                                    .foregroundStyle(Color(.profile))
+                                    .font(.custom("SFPro-Bold", size: 14))
+                                    .cornerRadius(25)
+                            }
+                            .padding(.top, 5)
                         }
                         .padding(.horizontal, 20)
                         
-                        
+
                     }
+                    .padding(.bottom, 110)
                 }
                 .ignoresSafeArea()
                 .task {

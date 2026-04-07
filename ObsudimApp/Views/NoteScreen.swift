@@ -15,6 +15,7 @@ struct NoteScreen: View {
     @State private var selectedEmojis: Set<String> = []
     @State private var note = ""
     @FocusState private var isFocused: Bool
+    @Environment(\.dismiss) private var dismiss
     
     init() {
             UITextView.appearance().backgroundColor = .clear
@@ -24,9 +25,17 @@ struct NoteScreen: View {
         ScrollView(.vertical, showsIndicators: false) {
             HStack{
                 if #available(iOS 26.0, *) {
-                    
+                    Button(action: {dismiss()}) {
+                        Image(systemName: "chevron.left")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(height: 20)
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 13)
+                            .padding(.vertical, 12)
+                    }
+                    .buttonStyle(.glass)
                     Spacer()
-                    
                     Button(action: {}){
                         Text(DateFormatter.DateTimeYearFormatter.string(from:  displayedMonth).uppercased())
                             .padding(.horizontal, 20)
@@ -87,7 +96,7 @@ struct NoteScreen: View {
                                 .font(.system(size: 26))
                                 .padding(10)
                                 .background(
-                                    selectedEmojis.contains(emoji) ? Color.mainBtn : Color(.secondarySystemBackground)
+                                    selectedEmojis.contains(emoji) ? Color.mainBtn : Color(.foreignBtn)
                                 )
                         }
                         .clipShape(Circle())
@@ -97,6 +106,8 @@ struct NoteScreen: View {
             }
             .frame(height: 56)
         }
+        .navigationBarBackButtonHidden(true)
+        .background(.mainFontBtn)
     }
 
 }

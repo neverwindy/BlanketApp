@@ -55,7 +55,18 @@ class APIClient {
             return try await self.request(endpoint: endpoint, method: method, body: body, responseType: responseType)
         }
         
-        return try JSONDecoder().decode(T.self, from: data)
+        // Создаём decoder
+        let decoder = JSONDecoder()
+
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ss.SSSSSS"
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(secondsFromGMT: 0)
+
+        decoder.dateDecodingStrategy = .formatted(formatter)
+
+        // Декодим
+        return try decoder.decode(T.self, from: data)
     }
     
     /// Метод обновления токена

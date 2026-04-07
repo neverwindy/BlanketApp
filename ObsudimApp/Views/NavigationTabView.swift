@@ -25,7 +25,7 @@ struct NavigationTabView: View {
                 if tabbarVM.isTabBarVisible
                 {
                     TabView(selection: $selectedTab){
-                        MainView()
+                        DashBoardView()
                             .tag("Plan")
                             .tabItem {
                                 Image(systemName: "house.fill")

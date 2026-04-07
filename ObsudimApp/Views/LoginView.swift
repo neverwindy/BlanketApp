@@ -1,10 +1,3 @@
-//
-//  LoginView.swift
-//  ObsudimApp
-//
-//  Created by Тимофей Симонов on 04.06.2025.
-//
-
 import SwiftUI
 
 struct LoginView: View {
@@ -108,9 +101,9 @@ class AuthViewModel: ObservableObject {
     @Published var errorMessage: String?
 
     init(){
-//        if !accessToken.isEmpty {
-//            isAuthenticated = true
-//        }
+        if !accessToken.isEmpty {
+            isAuthenticated = true
+        }
     }
     
     func login(email: String, password: String) {
@@ -129,11 +122,13 @@ class AuthViewModel: ObservableObject {
             DispatchQueue.main.async {
                 if let error = error {
                     self.errorMessage = "Ошибка: \(error.localizedDescription)"
+                    self.isAuthenticated = false
                     return
                 }
 
                 guard let data = data else {
                     self.errorMessage = "Нет данных от сервера"
+                    self.isAuthenticated = false
                     return
                 }
 

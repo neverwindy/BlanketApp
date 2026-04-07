@@ -53,6 +53,8 @@ struct PracticeScreen: View {
                         }
                     }
                     .tabViewStyle(.page(indexDisplayMode: .never))
+
+
                     
                     Button {
                         
@@ -62,18 +64,19 @@ struct PracticeScreen: View {
                             }
                         } else {
                             print("Finish practice")
+                            dismiss()
                         }
                         
                     } label: {
                         
                         Text(currentPage == practice.pages.count - 1 ? "Завершить" : "Далее")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(Color.blue)
-                            .foregroundColor(.white)
-                            .cornerRadius(14)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .font(.custom("Cygre-Semibold", size: 16))
+                            .foregroundColor(.foreignFontBtn)
                     }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.mainFontBtn)
+                    .frame(height: 48)
                     .padding()
                 }
                 
@@ -82,7 +85,7 @@ struct PracticeScreen: View {
             }
         }
         .navigationBarBackButtonHidden(true)
-        .navigationTitle(practice?.title ?? "")
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             
@@ -100,8 +103,6 @@ struct PracticeScreen: View {
                 } label: {
                     Image(systemName: "ellipsis")
                         .frame(width: 36, height: 36)
-                        .background(Color(.systemGray5))
-                        .clipShape(Circle())
                 }
             }
         }
@@ -141,7 +142,6 @@ struct PracticePageView: View {
                 }
                 
             }
-            .padding()
         }
     }
 }
@@ -151,7 +151,7 @@ struct PracticeSectionView: View {
     let section: PracticeSection
     
     @State private var text: String = ""
-    @State private var sliderValue: Double = 5
+    
     
     var body: some View {
         
@@ -159,7 +159,9 @@ struct PracticeSectionView: View {
             
             if !section.title.isEmpty {
                 Text(section.title)
-                    .font(.headline)
+                    .foregroundStyle(.titleFont)
+                    .padding(.leading, 5)
+                    .font(.custom("SFPro-Bold", size: 24))
             }
             
             if !section.prompt.isEmpty {
@@ -172,22 +174,43 @@ struct PracticeSectionView: View {
                 
             case "input":
                 
-                TextField(section.placeholder, text: $text)
-                    .textFieldStyle(.roundedBorder)
+                ZStack(alignment: .leading){
+                    Rectangle()
+                        .cornerRadius(20)
+                        .frame(maxWidth: .infinity, minHeight: 56)
+                        .foregroundStyle(Color(.foreignBtn))
+                    if text.isEmpty {
+                        VStack{
+                            Text(section.placeholder)
+                                .padding(.leading,20)
+                                .multilineTextAlignment(.leading)
+                                .padding(.top, 20)
+                                .font(.custom("SFPro-Medium", size: 16))
+                                .foregroundStyle(Color(.foreignFontBtn))
+                                .allowsHitTesting(false)
+                            Spacer()
+                        }
+                    }
+                    TextEditor(text: $text)
+                        .scrollContentBackground(.hidden)
+                        .background(.clear)
+                        .frame(maxWidth: .infinity,maxHeight: .infinity)
+                        .padding(.leading,16)
+                        .padding(.top,10)
+                        .font(.custom("SFPro-Medium", size: 16))
+                }
                 
             case "slider":
                 
-                Slider(value: $sliderValue, in: 0...10)
+                MoodScale()
+                    .padding(16)
+                    .background(.foreignBtn)
+                    .cornerRadius(28)
                 
             default:
                 EmptyView()
             }
         }
-        .padding()
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color(.systemGray6))
-        )
     }
 }
 

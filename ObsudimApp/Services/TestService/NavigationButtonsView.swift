@@ -30,7 +30,7 @@ struct NavigationButtonsView: View {
                 }
                 .disabled(!canGoForward)
                 .padding(.horizontal, 16)
-                .background(Color.red)
+                .background(.mainBtn)
                 .cornerRadius(20)
             } else {
                 Button(action: onNext) {

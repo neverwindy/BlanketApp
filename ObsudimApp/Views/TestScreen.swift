@@ -36,7 +36,6 @@ struct TestScreen: View {
                 let question = testData[currentQuestionIndex]
 
                 VStack {
-                    Spacer()
 
                     QuestionView(
                         question: question,
